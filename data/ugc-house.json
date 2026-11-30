@@ -1,0 +1,970 @@
+{
+  "version": "1.0.0",
+  "source": {
+    "name": "UGC House — Set Bible",
+    "artifact": "https://claude.ai/artifact/SJFqvRJnHog5eztcgWZ4Xx",
+    "date": "2026-11-30"
+  },
+  "units": {
+    "length": "m",
+    "origin": "top-left of floor plan (balcony/window side = y:0)",
+    "pxPerMeterInSource": 55.0
+  },
+  "house": {
+    "name": "UGC House",
+    "totalAreaM2": 165,
+    "bounds": {
+      "w": 15.27,
+      "h": 10.91
+    },
+    "concept": [
+      "Safe",
+      "Yalın & Modern (warm minimal / Japandi)",
+      "Süreklilik"
+    ],
+    "utilityZones": [
+      {
+        "code": "KR",
+        "name": "Koridor",
+        "rect": {
+          "x": 0.0,
+          "y": 6.58,
+          "w": 15.27,
+          "h": 1.13
+        },
+        "note": "Kablo kanalı + ışık deposu"
+      },
+      {
+        "code": "PD",
+        "name": "Prop deposu",
+        "areaM2": 6,
+        "rect": {
+          "x": 12.0,
+          "y": 7.64,
+          "w": 1.89,
+          "h": 3.27
+        }
+      },
+      {
+        "code": "TK",
+        "name": "Teknik / WC",
+        "rect": {
+          "x": 13.82,
+          "y": 7.64,
+          "w": 1.45,
+          "h": 3.27
+        }
+      }
+    ]
+  },
+  "palette": [
+    {
+      "id": "sand",
+      "name": "Kum Beyazı",
+      "hex": "#F3EFE8",
+      "use": "Tüm duvarlar, tavan, kağıt fon"
+    },
+    {
+      "id": "linen",
+      "name": "Keten",
+      "hex": "#E3D8C6",
+      "use": "Kanepe, nevresim, tül, halı"
+    },
+    {
+      "id": "oak",
+      "name": "Açık Meşe",
+      "hex": "#B98A5C",
+      "use": "Masa, konsol, raf, zemin tonu"
+    },
+    {
+      "id": "sage",
+      "name": "Adaçayı",
+      "hex": "#7D8F78",
+      "use": "Tek aksan: mutfak dolabı, yastık, vazo, bitki"
+    },
+    {
+      "id": "anthracite",
+      "name": "Antrasit",
+      "hex": "#2A2A28",
+      "use": "Mat siyah metal: lamba ayağı, kulp, korkuluk"
+    }
+  ],
+  "materials": [
+    {
+      "id": "oak-matte",
+      "name": "Açık meşe, mat lak",
+      "note": "Parlama yapmaz; tüm ahşap tek ton"
+    },
+    {
+      "id": "linen-boucle",
+      "name": "Keten & bouclé",
+      "note": "Düz, desensiz; moiré yapmaz"
+    },
+    {
+      "id": "matte-ceramic",
+      "name": "Mat seramik / traverten görünüm",
+      "note": "Tezgah, lavabo, servis seti"
+    }
+  ],
+  "lightStandard": {
+    "kelvin": {
+      "practical": 2700,
+      "key": 4300,
+      "fill": 4300,
+      "daylight": 5600
+    },
+    "keyFill": "Bi-color LED panel / softbox · 4300K kilitli · CRI ve TLCI ≥95",
+    "practical": "2700K · dimmer %15–25 · kadrajda sıcak nokta, ana ışık değil",
+    "window": "Keten tül + blackout",
+    "ceiling": "Çekimde KAPALI",
+    "camera": {
+      "whiteBalanceK": 4300,
+      "autoWB": false,
+      "aspect": "9:16",
+      "resolution": "4K",
+      "fps": 30,
+      "shutter": "1/60"
+    },
+    "shootScene": [
+      "Tavan off",
+      "Practical %20",
+      "Key on",
+      "Blackout yarım"
+    ]
+  },
+  "angleSystem": {
+    "A": {
+      "shot": "wide",
+      "heightCm": 150,
+      "lensMm35Equiv": 24
+    },
+    "B": {
+      "shot": "medium",
+      "heightCm": 120,
+      "lensMm35Equiv": 35
+    },
+    "C": {
+      "shot": "detail",
+      "heightCm": null,
+      "lensMm35Equiv": 50
+    }
+  },
+  "rooms": [
+    {
+      "code": "SL",
+      "name": "Salon",
+      "nameEn": "Living room",
+      "areaM2": 27,
+      "group": "living",
+      "mvpSprint": "S1",
+      "rect": {
+        "x": 0.0,
+        "y": 1.75,
+        "w": 5.45,
+        "h": 4.91
+      },
+      "useCases": [
+        "Talking-head review",
+        "Lifestyle",
+        "Kanepede unboxing",
+        "Day in my life"
+      ],
+      "heroObjects": [
+        "Keten kanepe (kum)",
+        "Ø80 meşe sehpa",
+        "Adaçayı yastık",
+        "Zemin lambası",
+        "Soyut baskı"
+      ],
+      "light": {
+        "key": "Softbox 4300K, pencere tarafı 45°",
+        "fill": "Tavana bounce",
+        "practical": "Zemin lambası 2700K %20",
+        "keyKelvin": 4300,
+        "practicalKelvin": 2700
+      },
+      "aiPrompt": "Warm minimal living room, sand linen sofa, round light-oak coffee table, sage cushion, linen floor lamp glowing warm, sheer linen curtains, soft 4300K side light, no logos, vertical 9:16",
+      "angles": [
+        {
+          "id": "SL-A",
+          "letter": "A",
+          "shot": "wide",
+          "description": "Geniş — pencere yan ışık",
+          "heightCm": 150,
+          "lensMm35Equiv": 24,
+          "overhead": false,
+          "floorMark": {
+            "x": 0.87,
+            "y": 2.05
+          }
+        },
+        {
+          "id": "SL-B",
+          "letter": "B",
+          "shot": "medium",
+          "description": "Orta — creator önü, dolly-in",
+          "heightCm": 120,
+          "lensMm35Equiv": 35,
+          "overhead": false,
+          "floorMark": {
+            "x": 4.25,
+            "y": 3.36
+          }
+        },
+        {
+          "id": "SL-C",
+          "letter": "C",
+          "shot": "detail",
+          "description": "Detay — sehpa top-down",
+          "heightCm": null,
+          "lensMm35Equiv": 50,
+          "overhead": true,
+          "floorMark": {
+            "x": 3.71,
+            "y": 4.53
+          }
+        }
+      ]
+    },
+    {
+      "code": "MT",
+      "name": "Mutfak",
+      "nameEn": "Kitchen",
+      "areaM2": 17,
+      "group": "living",
+      "mvpSprint": "S1",
+      "rect": {
+        "x": 8.18,
+        "y": 1.75,
+        "w": 3.45,
+        "h": 4.91
+      },
+      "useCases": [
+        "Tarif",
+        "F&B ürün demo",
+        "Overhead eller",
+        "ASMR"
+      ],
+      "heroObjects": [
+        "Adaçayı mat dolaplar",
+        "Traverten görünüm tezgah",
+        "Meşe kesme tahtası",
+        "Kırık beyaz seramik",
+        "Etiketsiz cam şişe",
+        "Fesleğen"
+      ],
+      "light": {
+        "key": "Panel 4300K, pencere yönü",
+        "fill": "Beyaz reflektör",
+        "practical": "3 ada sarkıtı 2700K %15",
+        "keyKelvin": 4300,
+        "practicalKelvin": 2700
+      },
+      "aiPrompt": "Minimal kitchen, matte sage cabinets, travertine-look counter, light-oak island with cutting board, off-white ceramic bowls, unlabeled glass bottles, three warm pendants, no brands, vertical 9:16",
+      "angles": [
+        {
+          "id": "MT-A",
+          "letter": "A",
+          "shot": "wide",
+          "description": "Ada önü geniş",
+          "heightCm": 150,
+          "lensMm35Equiv": 24,
+          "overhead": false,
+          "floorMark": {
+            "x": 8.73,
+            "y": 6.16
+          }
+        },
+        {
+          "id": "MT-B",
+          "letter": "B",
+          "shot": "medium",
+          "description": "Ada orta, dolly-in",
+          "heightCm": 120,
+          "lensMm35Equiv": 35,
+          "overhead": false,
+          "floorMark": {
+            "x": 9.53,
+            "y": 4.45
+          }
+        },
+        {
+          "id": "MT-C",
+          "letter": "C",
+          "shot": "detail",
+          "description": "Overhead — boom kol, kesme tahtası",
+          "heightCm": null,
+          "lensMm35Equiv": 50,
+          "overhead": true,
+          "floorMark": {
+            "x": 10.15,
+            "y": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "code": "YM",
+      "name": "Yemek",
+      "nameEn": "Dining",
+      "areaM2": 13,
+      "group": "living",
+      "mvpSprint": "S3",
+      "rect": {
+        "x": 5.45,
+        "y": 1.75,
+        "w": 2.73,
+        "h": 4.91
+      },
+      "useCases": [
+        "Sofra / hosting",
+        "Food flat-lay",
+        "Arkadaş buluşması"
+      ],
+      "heroObjects": [
+        "Ø120 meşe masa",
+        "Keten sarkıt",
+        "Kırık beyaz seramik",
+        "Adaçayı vazo",
+        "Keten runner"
+      ],
+      "light": {
+        "key": "Yan softbox 4300K",
+        "fill": "Beyaz reflektör",
+        "practical": "Keten sarkıt 2700K %25",
+        "keyKelvin": 4300,
+        "practicalKelvin": 2700
+      },
+      "aiPrompt": "Round light-oak dining table under a large linen pendant, off-white ceramics, sage vase, linen runner, soft daylight through sheer curtains, warm minimal, vertical 9:16",
+      "angles": [
+        {
+          "id": "YM-A",
+          "letter": "A",
+          "shot": "wide",
+          "description": "Masa geniş",
+          "heightCm": 150,
+          "lensMm35Equiv": 24,
+          "overhead": false,
+          "floorMark": {
+            "x": 6.0,
+            "y": 5.62
+          }
+        },
+        {
+          "id": "YM-B",
+          "letter": "B",
+          "shot": "medium",
+          "description": "Flat-lay tepeden",
+          "heightCm": null,
+          "lensMm35Equiv": 50,
+          "overhead": true,
+          "floorMark": {
+            "x": 6.73,
+            "y": 4.35
+          }
+        },
+        {
+          "id": "YM-C",
+          "letter": "C",
+          "shot": "detail",
+          "description": "Tabak detay 45°",
+          "heightCm": null,
+          "lensMm35Equiv": 50,
+          "overhead": false,
+          "floorMark": {
+            "x": 7.6,
+            "y": 5.62
+          }
+        }
+      ]
+    },
+    {
+      "code": "BL",
+      "name": "Balkon",
+      "nameEn": "Balcony",
+      "areaM2": 20,
+      "group": "transition",
+      "mvpSprint": "S2",
+      "rect": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 11.64,
+        "h": 1.75
+      },
+      "useCases": [
+        "Sabah kahvesi",
+        "Outdoor ürün",
+        "Bitki bakımı",
+        "Golden hour"
+      ],
+      "heroObjects": [
+        "Zeytin ağacı",
+        "Meşe bistro masa",
+        "2 hasır sandalye",
+        "Keten minder",
+        "Kırık beyaz fincan"
+      ],
+      "light": {
+        "key": "Doğal ışık + beyaz reflektör",
+        "fill": "Beyaz köpük",
+        "practical": "LED fener 2700K (akşam)",
+        "keyKelvin": 4300,
+        "practicalKelvin": 2700
+      },
+      "shootWindows": [
+        "09:00-11:00",
+        "16:00-18:00"
+      ],
+      "aiPrompt": "Calm minimal balcony, light composite deck, black slim railing, olive tree in off-white pot, oak bistro table with ceramic cup, rattan chairs, soft morning sun, vertical 9:16",
+      "angles": [
+        {
+          "id": "BL-A",
+          "letter": "A",
+          "shot": "wide",
+          "description": "Korkuluk boyunca geniş",
+          "heightCm": 150,
+          "lensMm35Equiv": 24,
+          "overhead": false,
+          "floorMark": {
+            "x": 1.96,
+            "y": 0.71
+          }
+        },
+        {
+          "id": "BL-B",
+          "letter": "B",
+          "shot": "medium",
+          "description": "Bistro masa orta",
+          "heightCm": 120,
+          "lensMm35Equiv": 35,
+          "overhead": false,
+          "floorMark": {
+            "x": 3.96,
+            "y": 0.78
+          }
+        },
+        {
+          "id": "BL-C",
+          "letter": "C",
+          "shot": "detail",
+          "description": "Fincan / saksı detay",
+          "heightCm": null,
+          "lensMm35Equiv": 50,
+          "overhead": false,
+          "floorMark": {
+            "x": 10.51,
+            "y": 0.71
+          }
+        }
+      ]
+    },
+    {
+      "code": "GR",
+      "name": "Giriş",
+      "nameEn": "Entryway",
+      "areaM2": 9,
+      "group": "transition",
+      "mvpSprint": "S3",
+      "rect": {
+        "x": 11.64,
+        "y": 3.93,
+        "w": 3.64,
+        "h": 2.73
+      },
+      "useCases": [
+        "Kargo unboxing",
+        "Outfit check",
+        "Çıkış öncesi GRWM"
+      ],
+      "heroObjects": [
+        "Meşe konsol",
+        "Ø80 yuvarlak ayna",
+        "Seramik anahtar kasesi",
+        "Keten minderli bank"
+      ],
+      "light": {
+        "key": "4300K tavana bounce",
+        "fill": null,
+        "practical": "Aplik",
+        "keyKelvin": 4300,
+        "practicalKelvin": 2700
+      },
+      "notes": [
+        "Ayna yansımasına dikkat: kamera açısını kaydır"
+      ],
+      "aiPrompt": "Minimal entryway, light-oak console, round oak mirror, ceramic key bowl, linen bench cushion, plain kraft parcel, warm-white walls, no logos, vertical 9:16",
+      "angles": [
+        {
+          "id": "GR-A",
+          "letter": "A",
+          "shot": "wide",
+          "description": "Kapıdan ayna kadrajı",
+          "heightCm": 150,
+          "lensMm35Equiv": 24,
+          "overhead": false,
+          "floorMark": {
+            "x": 12.36,
+            "y": 4.53
+          }
+        },
+        {
+          "id": "GR-B",
+          "letter": "B",
+          "shot": "medium",
+          "description": "Konsol orta",
+          "heightCm": 120,
+          "lensMm35Equiv": 35,
+          "overhead": false,
+          "floorMark": {
+            "x": 13.42,
+            "y": 5.44
+          }
+        },
+        {
+          "id": "GR-C",
+          "letter": "C",
+          "shot": "detail",
+          "description": "Paket detay",
+          "heightCm": null,
+          "lensMm35Equiv": 50,
+          "overhead": false,
+          "floorMark": {
+            "x": 13.78,
+            "y": 4.53
+          }
+        }
+      ]
+    },
+    {
+      "code": "FS",
+      "name": "Flex Studio",
+      "nameEn": "Flex studio",
+      "areaM2": 14,
+      "group": "studio",
+      "mvpSprint": "S1",
+      "rect": {
+        "x": 11.64,
+        "y": 0.0,
+        "w": 3.64,
+        "h": 4.0
+      },
+      "useCases": [
+        "Packshot",
+        "Ad creative",
+        "ASMR",
+        "Ürün hero"
+      ],
+      "heroObjects": [
+        "2,72 m kağıt fon (kırık beyaz · kum · adaçayı)",
+        "Meşe ürün masası",
+        "Turntable",
+        "Akrilik stand"
+      ],
+      "light": {
+        "key": "2× softbox 4300K",
+        "fill": "Üst strip",
+        "practical": null,
+        "keyKelvin": 4300,
+        "practicalKelvin": 2700
+      },
+      "notes": [
+        "Blackout perde: gün ışığı sıfır"
+      ],
+      "aiPrompt": "Seamless sage paper backdrop sweep, round oak product table with turntable, single unbranded product, two softboxes, clean studio packshot, vertical 9:16",
+      "angles": [
+        {
+          "id": "FS-A",
+          "letter": "A",
+          "shot": "wide",
+          "description": "Fon önü geniş",
+          "heightCm": 150,
+          "lensMm35Equiv": 24,
+          "overhead": false,
+          "floorMark": {
+            "x": 12.36,
+            "y": 2.35
+          }
+        },
+        {
+          "id": "FS-B",
+          "letter": "B",
+          "shot": "medium",
+          "description": "Turntable orta, dolly-in",
+          "heightCm": 120,
+          "lensMm35Equiv": 35,
+          "overhead": false,
+          "floorMark": {
+            "x": 14.33,
+            "y": 2.35
+          }
+        },
+        {
+          "id": "FS-C",
+          "letter": "C",
+          "shot": "detail",
+          "description": "Makro detay / overhead",
+          "heightCm": null,
+          "lensMm35Equiv": 50,
+          "overhead": true,
+          "floorMark": {
+            "x": 13.45,
+            "y": 1.25
+          }
+        }
+      ]
+    },
+    {
+      "code": "CL",
+      "name": "Çalışma",
+      "nameEn": "Home office",
+      "areaM2": 13,
+      "group": "private",
+      "mvpSprint": "S3",
+      "rect": {
+        "x": 8.0,
+        "y": 7.64,
+        "w": 4.07,
+        "h": 3.27
+      },
+      "useCases": [
+        "SaaS / app demo",
+        "Tech review",
+        "B2B UGC",
+        "WFH"
+      ],
+      "heroObjects": [
+        "160×75 meşe masa",
+        "Monitor arm",
+        "Keten kaplı kitaplar",
+        "Adaçayı vazo",
+        "Masa lambası"
+      ],
+      "light": {
+        "key": "4300K ekran karşısı",
+        "fill": "Monitör (key ile eşit parlaklık)",
+        "practical": "Masa lambası 2700K",
+        "keyKelvin": 4300,
+        "practicalKelvin": 2700
+      },
+      "aiPrompt": "Minimal home office, light-oak desk, monitor with neutral wallpaper, linen-covered books on oak shelves, sage vase, warm desk lamp, no visible text, vertical 9:16",
+      "angles": [
+        {
+          "id": "CL-A",
+          "letter": "A",
+          "shot": "wide",
+          "description": "Masa arkası geniş — raf fon",
+          "heightCm": 150,
+          "lensMm35Equiv": 24,
+          "overhead": false,
+          "floorMark": {
+            "x": 9.78,
+            "y": 9.25
+          }
+        },
+        {
+          "id": "CL-B",
+          "letter": "B",
+          "shot": "medium",
+          "description": "Ekran + yüz orta",
+          "heightCm": 120,
+          "lensMm35Equiv": 35,
+          "overhead": false,
+          "floorMark": {
+            "x": 11.24,
+            "y": 9.25
+          }
+        },
+        {
+          "id": "CL-C",
+          "letter": "C",
+          "shot": "detail",
+          "description": "Klavye / ürün detay",
+          "heightCm": null,
+          "lensMm35Equiv": 50,
+          "overhead": false,
+          "floorMark": {
+            "x": 8.62,
+            "y": 9.04
+          }
+        }
+      ]
+    },
+    {
+      "code": "YT",
+      "name": "Yatak",
+      "nameEn": "Bedroom",
+      "areaM2": 16,
+      "group": "private",
+      "mvpSprint": "S3",
+      "rect": {
+        "x": 0.0,
+        "y": 7.64,
+        "w": 4.98,
+        "h": 3.27
+      },
+      "useCases": [
+        "Morning routine",
+        "Uyku / tekstil ürünleri",
+        "Yatakta skincare"
+      ],
+      "heroObjects": [
+        "Kum keten nevresim",
+        "2× meşe komodin",
+        "Keten abajurlar",
+        "Keten şal"
+      ],
+      "light": {
+        "key": "Tül arkası panel 4300K",
+        "fill": "Bounce",
+        "practical": "2× abajur 2700K %20",
+        "keyKelvin": 4300,
+        "practicalKelvin": 2700
+      },
+      "aiPrompt": "Serene minimal bedroom, sand linen bedding, upholstered headboard, two oak nightstands with linen lamps glowing warm, folded linen throw, soft daylight, vertical 9:16",
+      "angles": [
+        {
+          "id": "YT-A",
+          "letter": "A",
+          "shot": "wide",
+          "description": "Ayakucu geniş",
+          "heightCm": 150,
+          "lensMm35Equiv": 24,
+          "overhead": false,
+          "floorMark": {
+            "x": 2.07,
+            "y": 8.09
+          }
+        },
+        {
+          "id": "YT-B",
+          "letter": "B",
+          "shot": "medium",
+          "description": "Komodin orta",
+          "heightCm": 120,
+          "lensMm35Equiv": 35,
+          "overhead": false,
+          "floorMark": {
+            "x": 3.96,
+            "y": 9.62
+          }
+        },
+        {
+          "id": "YT-C",
+          "letter": "C",
+          "shot": "detail",
+          "description": "Nevresim doku detay",
+          "heightCm": null,
+          "lensMm35Equiv": 50,
+          "overhead": false,
+          "floorMark": {
+            "x": 0.58,
+            "y": 9.62
+          }
+        }
+      ]
+    },
+    {
+      "code": "VN",
+      "name": "Vanity",
+      "nameEn": "Vanity",
+      "areaM2": 10,
+      "group": "private",
+      "mvpSprint": "S2",
+      "rect": {
+        "x": 4.91,
+        "y": 7.64,
+        "w": 3.16,
+        "h": 3.27
+      },
+      "useCases": [
+        "Skincare",
+        "GRWM",
+        "Beauty / hair"
+      ],
+      "heroObjects": [
+        "Çift lavabo",
+        "Arkadan LED Ø70 aynalar",
+        "Meşe dolap",
+        "Kırık beyaz havlular",
+        "Etiketsiz cam şişeler"
+      ],
+      "light": {
+        "key": "Yüz önü softbox 4300K",
+        "fill": "Ayna LED tunable → 4300K, CRI ≥95",
+        "practical": null,
+        "keyKelvin": 4300,
+        "practicalKelvin": 2700
+      },
+      "notes": [
+        "Islak alan: IP44 armatür, kablo yok"
+      ],
+      "aiPrompt": "Minimal bathroom vanity, double basin on oak cabinet, two round backlit mirrors, off-white towels, unlabeled glass and ceramic bottles, soft even light, vertical 9:16",
+      "angles": [
+        {
+          "id": "VN-A",
+          "letter": "A",
+          "shot": "wide",
+          "description": "Ayna önü yüz",
+          "heightCm": 150,
+          "lensMm35Equiv": 35,
+          "overhead": false,
+          "floorMark": {
+            "x": 6.33,
+            "y": 9.62
+          }
+        },
+        {
+          "id": "VN-B",
+          "letter": "B",
+          "shot": "medium",
+          "description": "Tezgah orta",
+          "heightCm": 120,
+          "lensMm35Equiv": 35,
+          "overhead": false,
+          "floorMark": {
+            "x": 5.49,
+            "y": 8.89
+          }
+        },
+        {
+          "id": "VN-C",
+          "letter": "C",
+          "shot": "detail",
+          "description": "Ürün tezgah detay",
+          "heightCm": null,
+          "lensMm35Equiv": 50,
+          "overhead": false,
+          "floorMark": {
+            "x": 7.24,
+            "y": 8.89
+          }
+        }
+      ]
+    }
+  ],
+  "continuityMatrix": {
+    "Açık meşe yüzey": [
+      "SL",
+      "MT",
+      "YM",
+      "BL",
+      "GR",
+      "FS",
+      "CL",
+      "YT",
+      "VN"
+    ],
+    "Adaçayı seramik vazo": [
+      "SL",
+      "YM",
+      "CL"
+    ],
+    "Zeytin ağacı": [
+      "BL"
+    ],
+    "Keten abajur / sarkıt": [
+      "SL",
+      "YM",
+      "YT"
+    ],
+    "Kum keten tekstil": [
+      "SL",
+      "YM",
+      "BL",
+      "GR",
+      "YT"
+    ],
+    "Kırık beyaz seramik set": [
+      "MT",
+      "YM",
+      "BL",
+      "GR",
+      "VN"
+    ],
+    "Keten kaplı kitaplar": [
+      "SL",
+      "CL"
+    ],
+    "Etiketsiz cam şişe": [
+      "MT",
+      "VN"
+    ]
+  },
+  "resetRitual": {
+    "maxMinutes": 10,
+    "steps": [
+      "Hero objeler zemin bant işaretine",
+      "Tekstili düzle, aynı katla",
+      "Practical %20, tavan kapalı",
+      "Set Card fotoğrafıyla karşılaştır",
+      "Prop deposuna dönüş + eksik/kırık log"
+    ]
+  },
+  "safety": {
+    "physical": [
+      "Kablolar kanal + zemin bandı ile; koridorda ayrı ışık hattı",
+      "Işık ayaklarına kum torbası, C-stand kolları içe dönük",
+      "Raf, ayna, TV duvara sabit (anti-tip)",
+      "Halılarda kaymaz altlık; yuvarlak köşeli mobilya",
+      "Açık alev yok — LED mum",
+      "Mutfak + stüdyoda yangın söndürücü ve duman dedektörü",
+      "İlk yardım çantası girişte, görünür",
+      "Balkon korkuluğu ≥110 cm; önünde tırmanılabilir eşya yok",
+      "Işık hattı ayrı sigorta; priz başına yük limiti etiketli",
+      "Islak alanda IP44 armatür, kablo yok"
+    ],
+    "brandSafe": [
+      "Kadrajda logo / marka yok",
+      "Telifli tablo, poster, müzik yok",
+      "Kişisel fotoğraf, dini / politik sembol yok",
+      "Ekranlarda nötr wallpaper, okunur bildirim yok",
+      "Kadrajda okunur yazı yok",
+      "Desenli tekstil yok",
+      "Parlak plastik ve soğuk beyaz LED yok",
+      "Gerçek adres izi yok",
+      "Ürün her zaman kadrajın en canlı öğesi",
+      "Her set için brand-safe Set Card onayı"
+    ],
+    "kvkk": [
+      "Creator check-in + rıza ve kullanım hakkı (release) formu",
+      "Misafir verisi minimum: ad, iletişim, çekim saati",
+      "Ev güvenlik kameraları çekimde kapalı ve kadraj dışı",
+      "Çocuk / evcil hayvan yalnızca yazılı izinle",
+      "Wi-Fi adı, ekran ve cihaz adları nötr",
+      "Çekim sonrası Reset + hasar log; depozito kuralı yazılı"
+    ],
+    "gateRule": "Set Card + Reset checklist imzalanmadan sonraki rezervasyon açılmaz"
+  },
+  "sprints": [
+    {
+      "id": "S0",
+      "weeks": 1,
+      "title": "Set Bible onayı",
+      "done": "Satın alma listesi onaylı"
+    },
+    {
+      "id": "S1",
+      "weeks": 2,
+      "title": "MVP: 3 hero set (SL, MT, FS)",
+      "done": "3 sette test çekimi, ışık tek Kelvin"
+    },
+    {
+      "id": "S2",
+      "weeks": 2,
+      "title": "Vanity + Balkon",
+      "done": "5 set, reset ≤10 dk"
+    },
+    {
+      "id": "S3",
+      "weeks": 2,
+      "title": "Kalan setler (CL, YT, GR, YM)",
+      "done": "9 set, 27 açı işaretli"
+    },
+    {
+      "id": "S4",
+      "weeks": 2,
+      "title": "Operasyon",
+      "done": "İlk dış creator çekimi"
+    }
+  ]
+}
