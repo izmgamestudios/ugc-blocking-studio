@@ -1,7 +1,7 @@
 // src/components/Toolbar.tsx
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createUgcHouse, emptyScene, useStore } from '../store';
-import { downloadBlob, listScenes, loadScene, saveScene, slug, type SceneMeta } from '../lib/api';
+import { apiAvailable, downloadBlob, listScenes, loadScene, saveScene, slug, type SceneMeta } from '../lib/api';
 import { isSceneDoc } from '../lib/scene';
 
 export function Toolbar() {
@@ -14,6 +14,10 @@ export function Toolbar() {
   const st = useStore.getState();
   const [remote, setRemote] = useState<SceneMeta[] | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [online, setOnline] = useState<boolean | null>(null);
+  useEffect(() => {
+    void apiAvailable().then(setOnline);
+  }, []);
 
   const refreshRemote = async () => {
     try {
@@ -26,6 +30,11 @@ export function Toolbar() {
 
   const onSave = async () => {
     const doc = useStore.getState().scene;
+    if (online === false) {
+      downloadBlob(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }), `${slug(doc.name)}.scene.json`);
+      st.notify('Demo modu: sahne JSON olarak indirildi (tarayıcıda da otomatik kaydediliyor).');
+      return;
+    }
     try {
       await saveScene(doc);
       st.notify(`Kaydedildi: data/scenes/${doc.id}.json`);
@@ -56,12 +65,18 @@ export function Toolbar() {
       <div className="brand">
         <span className="logo" aria-hidden="true">▣</span> UGC Blocking Studio
       </div>
+      {online === false && (
+        <span className="demo-badge" title="Sunucu yok: sahne tarayıcıda (localStorage) otomatik kaydedilir; JSON indir / içe aktar ile taşı.">
+          DEMO · sunucusuz
+        </span>
+      )}
       <input className="scene-name" value={name} aria-label="Sahne adı" maxLength={80} onChange={(e) => st.rename(e.target.value)} />
 
       <div className="group">
         <button type="button" onClick={() => { if (confirm('UGC House preset yüklensin mi? Kaydedilmemiş değişiklikler gider.')) st.setScene(createUgcHouse()); }}>UGC House</button>
         <button type="button" onClick={() => { if (confirm('Boş sahne açılsın mı?')) st.setScene(emptyScene()); }}>Yeni</button>
-        <button type="button" onClick={onSave}>Kaydet</button>
+        <button type="button" onClick={onSave}>{online === false ? 'JSON indir' : 'Kaydet'}</button>
+        {online !== false && (
         <select
           aria-label="Sunucudan aç"
           value=""
@@ -83,6 +98,7 @@ export function Toolbar() {
             </option>
           ))}
         </select>
+        )}
         <button type="button" onClick={() => fileRef.current?.click()}>İçe aktar</button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { void onImport(e.target.files?.[0]); e.target.value = ''; }} />
       </div>

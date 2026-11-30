@@ -81,6 +81,9 @@ export function ShotList() {
                     )}
                   </td>
                   <td>
+                    {s.keyframes?.length ? (
+                      <span className="kf-badge" title="Keyframe'li shot — Timeline'dan düzenle">◆ {s.keyframes.length} keyframe</span>
+                    ) : (
                     <select
                       value={s.move}
                       onChange={(e) => {
@@ -93,6 +96,7 @@ export function ShotList() {
                         <option key={m} value={m}>{m}</option>
                       ))}
                     </select>
+                    )}
                   </td>
                   <td>
                     <input
@@ -100,7 +104,7 @@ export function ShotList() {
                       className="short"
                       value={s.amount}
                       step={s.move.startsWith('pan') || s.move.startsWith('orbit') ? 5 : 0.1}
-                      disabled={s.move === 'static'}
+                      disabled={s.move === 'static' || !!s.keyframes?.length}
                       onFocus={() => st.checkpoint()}
                       onChange={(e) => {
                         const v = parseFloat(e.target.value);

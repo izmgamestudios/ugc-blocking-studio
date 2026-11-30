@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../store';
 import { captureApi } from '../lib/capture';
-import { evalMove } from '../lib/moves';
+import { evalShot } from '../lib/shots';
 import { buildStoryboardSheet, type StoryFrame } from '../lib/storyboard';
 import { downloadBlob, slug } from '../lib/api';
 
@@ -43,8 +43,8 @@ export function StoryboardModal() {
         for (const shot of doc.shots) {
           const camera = doc.cameras.find((c) => c.id === shot.cameraId);
           if (!camera) continue;
-          const pose = evalMove({ position: camera.position, target: camera.target }, shot.move, shot.amount, moment === 'end' ? 1 : 0);
-          frames.push({ shot, camera, image: capture(pose, camera.focalMm, camera.aspect, 360) });
+          const pose = evalShot(shot, camera, moment === 'end' ? shot.duration : 0);
+          frames.push({ shot, camera: { ...camera, focalMm: Math.round(pose.focalMm) }, image: capture(pose, pose.focalMm, camera.aspect, 360) });
         }
         if (!frames.length) throw new Error('Kameraya bağlı shot bulunamadı.');
         const out = buildStoryboardSheet(doc, frames);

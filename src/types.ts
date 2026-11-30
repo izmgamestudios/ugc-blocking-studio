@@ -95,6 +95,14 @@ export type CameraMove =
   | 'crane-up'
   | 'crane-down';
 
+/** Camera keyframe inside a shot; t = seconds from the shot start. */
+export interface CamKey {
+  t: number;
+  position: Vec3;
+  target: Vec3;
+  focalMm: number;
+}
+
 export interface Shot {
   id: string;
   cameraId: string;
@@ -106,6 +114,10 @@ export interface Shot {
   /** Seconds. */
   duration: number;
   notes: string;
+  /** Trimmed window of the preset move, normalized [0, 1]. Default [0, 1]. */
+  range?: [number, number];
+  /** When present (≥ 1), keyframes drive the camera instead of the preset move. */
+  keyframes?: CamKey[];
 }
 
 export interface SceneSettings {

@@ -275,7 +275,11 @@ export function buildStoryboardSheet(doc: SceneDoc, frames: StoryFrame[]): HTMLC
     ctx.fillText(`${i + 1}`, tx + 20, yy);
     ctx.fillText(f.camera.name, tx + 60, yy);
     ctx.fillStyle = MUTED;
-    const mv = f.shot.move === 'static' ? 'static' : `${f.shot.move} ${f.shot.amount}${moveUnit(f.shot.move)}`;
+    const mv = f.shot.keyframes?.length
+      ? `${f.shot.keyframes.length} keyframe`
+      : f.shot.move === 'static'
+        ? 'static'
+        : `${f.shot.move} ${f.shot.amount}${moveUnit(f.shot.move)}`;
     ctx.fillText(`${f.camera.focalMm}mm · ${f.shot.size} · ${mv} · ${f.shot.duration}s`, tx + 170, yy);
   });
   if (frames.length > maxRows) ctx.fillText(`+${frames.length - maxRows} shot daha…`, tx + 20, planY + PLAN_H - 20);
@@ -299,7 +303,7 @@ export function buildStoryboardSheet(doc: SceneDoc, frames: StoryFrame[]): HTMLC
     const dx = fx + (FW - dw) / 2;
     const dy = fy + (FH - dh) / 2;
     ctx.drawImage(f.image, dx, dy, dw, dh);
-    moveOverlay(ctx, f.shot.move, dx, dy, dw, dh);
+    if (!f.shot.keyframes?.length) moveOverlay(ctx, f.shot.move, dx, dy, dw, dh);
     ctx.strokeStyle = INK;
     ctx.lineWidth = 3;
     ctx.strokeRect(fx, fy, FW, FH);
@@ -312,7 +316,7 @@ export function buildStoryboardSheet(doc: SceneDoc, frames: StoryFrame[]): HTMLC
     const cy = fy + FH + 30;
     ctx.fillStyle = INK;
     ctx.font = `700 17px ${FONT}`;
-    const mv = f.shot.move === 'static' ? 'STATIC' : f.shot.move.toUpperCase();
+    const mv = f.shot.keyframes?.length ? `${f.shot.keyframes.length} KEYFRAME` : f.shot.move === 'static' ? 'STATIC' : f.shot.move.toUpperCase();
     ctx.fillText(`${f.camera.focalMm}mm | ${f.shot.duration}s | ${mv} | ${f.shot.size}`, fx, cy);
     ctx.font = `600 18px ${FONT}`;
     wrap(ctx, f.shot.title, fx, cy + 28, FW, 22, 2);

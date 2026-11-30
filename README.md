@@ -12,18 +12,33 @@ Low-poly **greybox previz** for UGC / short-form shoots. Place props, cameras an
 | **3D viewport** | react-three-fiber greybox, edge lines, orbit + transform gizmo (move / rotate-Y), cutaway walls, sketch mode. Same state as 2D — edit in either. |
 | **Camera view** | Through-the-lens preview with full-frame-equivalent focal length (16–135 mm), aspect (9:16, 16:9, 1:1, 4:5), rule-of-thirds + 9:16 UI safe zones, grey / sketch look, move playback + scrub. |
 | **Semi-auto tools** | *Oto A/B/C* per room (A wide 24 mm corner, B medium 35 mm dolly-in, C overhead 50 mm on the detail prop) · *3-point light* around any camera (key/fill/back, house Kelvin) · *Aim at hero* · *Frame for shot size* (WS/MS/CU/… moves the camera to the right distance) · *House light standard* (key 4300 K, practical 2700 K). |
+| **Prop library** | 45 low-poly presets in 10 categories (sofas, island, beds, vanity, desk, lamps, door/window, paper backdrop, softbox…). Click → selected room, or drag onto the 2D plan. |
+| **Rooms** | `O` / “Oda çiz”: drag to draw with snap + live size. Drag a selected room to move it **with its contents**, corner handles to resize. |
+| **Layers** | Rooms, mimari, mobilya, dekor, aydınlatma, stüdyo, kameralar, ışıklar + custom layers. Visibility, lock, reorder. Hidden layers are excluded from previews and exports. |
+| **Transform** | `G` move · `R` rotate · `S` scale (writes real size in meters, keeps floor contact). |
+| **Timeline** | Clips = shots. Scrub playhead, play the whole sequence (`Space`), trim/extend from either edge, **split** at playhead (`B`), **merge** adjacent clips of the same camera, ripple delete. |
+| **Keyframes** | `K` writes the camera's current pose at the playhead (Catmull-Rom interpolation of position, target and focal length). ◆ click = jump camera to key, Shift+click = delete. |
+| **Export** | Camera preview → **PNG** (short side 1080 px) and **MP4** (720p / 1080p, 24/30 fps, grey or sketch) rendered frame-accurately in the browser via WebCodecs. |
 | **Shot list** | Camera, shot size, move (dolly / truck / pan / orbit / crane), amount, duration, notes. Reorder, preview, total runtime. |
 | **Storyboard** | One click → sheet with top-down plan + numbered cameras, shot table and rendered frames (sketch or grey, start or end frame) with move arrows. Export **PNG** + **scene JSON**. |
 | **Persistence** | Autosave to localStorage, `Kaydet` → Node API (`data/scenes/<id>.json`), JSON import/export. Undo/redo (80 steps). |
 
-Shortcuts: `G` move · `R` rotate · `Q`/`E` ±15° · `Ctrl+D` duplicate · `Del` delete · `Ctrl+Z` / `Ctrl+Y` · `Esc` deselect.
+Shortcuts: `G` move · `R` rotate · `S` scale · `O` draw room · `Q`/`E` ±15° · `Space` play · `B` split · `K` keyframe · `Ctrl+D` duplicate · `Del` delete · `Ctrl+Z` / `Ctrl+Y` · `Esc` deselect.
 
 ## Stack
 
 - Vite + React 19 + TypeScript (strict)
 - three.js via `@react-three/fiber` + `@react-three/drei`
+- mediabunny (WebCodecs → MP4 muxing)
 - zustand (scene store + undo history)
 - `server/index.mjs` — zero-dependency Node HTTP server: scene CRUD + static hosting of `dist/`
+
+## Demo (no server)
+
+The app is fully static: without the Node API it switches to **demo mode** (badge in the toolbar) — scenes autosave in the browser, `JSON indir` / `İçe aktar` move them around, PNG / MP4 / storyboard export all run client-side.
+
+- **GitHub Pages:** `.github/workflows/pages.yml` builds and deploys on every push to `main`. One-time: *Settings → Pages → Source: GitHub Actions*. Note: Pages on a **private** repo needs a paid GitHub plan (Pro/Team); otherwise make the repo public or use any static host.
+- **Any static host / local file server:** `npm run build` → upload `dist/` (relative asset paths, works in a sub-folder).
 
 ## Run
 
@@ -59,14 +74,17 @@ src/lib/lens.ts             focal length ↔ FOV, shot-size framing
 src/lib/moves.ts            camera move evaluation (dolly, pan, orbit…)
 src/lib/capture.ts          off-screen frame capture
 src/lib/storyboard.ts       storyboard sheet composer (canvas 2D)
+src/lib/shots.ts            shot evaluation, keyframes, split / trim / merge
+src/lib/library.ts          low-poly prop presets
+src/lib/layers.ts           layer model (visibility / lock)
 src/presets/ugcHouse.ts     UGC House layout
-src/components/*            Plan2D, Viewport3D, CameraView, Inspector, ShotList, StoryboardModal, Toolbar
+src/components/*            Plan2D, Viewport3D, CameraView, Timeline, ExportModal, LeftPanel (library + layers), Inspector, ShotList, StoryboardModal, Toolbar
 ```
 
 ## Roadmap (sprints)
 
-1. **S1 – Blocking depth:** room drawing by drag, door/window openings, prop library (sofa, island, bed… low-poly presets), multi-select.
-2. **S2 – Cinematics:** keyframed camera paths (bezier), lens change over time, animatic export (WebM via MediaRecorder).
+1. ~~**S1 – Blocking depth:** room drawing, prop library, layers, scale~~ ✅ · next: wall openings (door/window cut), multi-select, prop rotation on X/Z.
+2. ~~**S2 – Cinematics:** keyframes, timeline split/trim/merge, PNG/MP4 export~~ ✅ · next: transitions (cut/dissolve), audio track, per-key easing curves.
 3. **S3 – AI bridge:** per-shot prompt builder (set prompt + shot size + lens + move) → image/video models (e.g. Wan 2.2 on RunPod); depth/edge pass export as ControlNet guides.
 4. **S4 – Team:** Supabase auth + RLS per workspace, shared scenes, comments on shots, creator booking per set.
 5. **S5 – Gamification:** "Same Set Challenge" templates, creator badges, public set gallery.

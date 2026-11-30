@@ -5,7 +5,7 @@ import type { Aspect } from '../types';
 import type { CamPose } from './moves';
 import { aspectRatio, vFovDeg } from './lens';
 
-type CaptureFn = (pose: CamPose, focalMm: number, aspect: Aspect, width: number) => HTMLCanvasElement;
+type CaptureFn = (pose: CamPose, focalMm: number, aspect: Aspect, width: number, supersample?: number) => HTMLCanvasElement;
 
 export const captureApi: { fn: CaptureFn | null } = { fn: null };
 
@@ -20,6 +20,15 @@ const LINEAR_TO_SRGB = (() => {
   return lut;
 })();
 
+// Reused across frames (video export renders hundreds of frames at one size).
+let cached: { rt: THREE.WebGLRenderTarget; w: number; h: number } | null = null;
+function getTarget(w: number, h: number): THREE.WebGLRenderTarget {
+  if (cached && cached.w === w && cached.h === h) return cached.rt;
+  cached?.rt.dispose();
+  cached = { rt: new THREE.WebGLRenderTarget(w, h, { depthBuffer: true }), w, h };
+  return cached.rt;
+}
+
 export function captureFrame(
   gl: THREE.WebGLRenderer,
   scene: THREE.Scene,
@@ -27,11 +36,12 @@ export function captureFrame(
   focalMm: number,
   aspect: Aspect,
   width: number,
+  supersample = 2,
 ): HTMLCanvasElement {
   const ar = aspectRatio(aspect);
-  const W = Math.round(width * 2); // 2× supersampling, downscaled below
+  const W = Math.round(width * supersample);
   const H = Math.round(W / ar);
-  const rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: true });
+  const rt = getTarget(W, H);
   const cam = new THREE.PerspectiveCamera(vFovDeg(focalMm, aspect), W / H, 0.03, 200);
   cam.position.set(...pose.position);
   cam.lookAt(new THREE.Vector3(...pose.target));
@@ -46,7 +56,6 @@ export function captureFrame(
 
   const buf = new Uint8Array(W * H * 4);
   gl.readRenderTargetPixels(rt, 0, 0, W, H, buf);
-  rt.dispose();
 
   const full = document.createElement('canvas');
   full.width = W;
@@ -67,6 +76,7 @@ export function captureFrame(
   }
   ctx.putImageData(img, 0, 0);
 
+  if (supersample === 1) return full;
   const out = document.createElement('canvas');
   out.width = width;
   out.height = Math.round(width / ar);

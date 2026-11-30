@@ -22,6 +22,8 @@ import { suggestSize } from './lib/lens';
 import { PRESET_MAP } from './lib/library';
 import { DEFAULT_PROP_LAYER, getLayers, isEditable, SYSTEM_LAYERS } from './lib/layers';
 import { lib } from './presets/ugcHouse';
+import type { FollowMode } from './lib/view';
+import { bakeKeys, evalShot, mergeShots, shotAt, shotStart, sortKeys, splitShot, totalDuration } from './lib/shots';
 
 export type TransformMode = 'translate' | 'rotate' | 'scale';
 export type Tool = 'select' | 'room';
@@ -30,8 +32,12 @@ const AUTOSAVE_KEY = 'ugc-blocking-studio:autosave';
 const HISTORY = 80;
 
 interface Playing {
-  shotId: string;
+  /** performance.now() at play start */
   start: number;
+  /** timeline seconds at play start */
+  from: number;
+  /** stop at this timeline second */
+  until: number;
 }
 
 export interface Store {
@@ -47,7 +53,12 @@ export interface Store {
   editorSketch: boolean;
   viewSketch: boolean;
   playing: Playing | null;
+  /** Timeline playhead (seconds). */
+  playhead: number;
+  follow: FollowMode;
+  setFollow: (f: FollowMode) => void;
   storyboardOpen: boolean;
+  exportOpen: boolean;
   toast: string | null;
 
   setScene: (doc: SceneDoc) => void;
@@ -102,7 +113,17 @@ export interface Store {
   houseStandard: () => void;
 
   play: (shotId: string) => void;
+  playSequence: () => void;
   stop: () => void;
+  setPlayhead: (t: number) => void;
+  setExportOpen: (v: boolean) => void;
+  replaceShot: (shot: Shot) => void;
+  splitAtPlayhead: () => void;
+  mergeWithNext: (shotId: string) => void;
+  addKeyframe: () => void;
+  removeKeyframe: (shotId: string, index: number) => void;
+  goToKeyframe: (shotId: string, index: number) => void;
+  clearKeyframes: (shotId: string) => void;
 }
 
 function loadInitial(): SceneDoc {
@@ -162,7 +183,11 @@ export const useStore = create<Store>((set, get) => {
     editorSketch: false,
     viewSketch: false,
     playing: null,
+    playhead: 0,
+    follow: 'shot',
+    setFollow: (f) => set({ follow: f }),
     storyboardOpen: false,
+    exportOpen: false,
     toast: null,
 
     setScene: (doc) =>
@@ -189,8 +214,15 @@ export const useStore = create<Store>((set, get) => {
     select: (id) => set({ selectedId: id }),
     selectRoom: (id) => set({ selectedRoomId: id }),
     setActiveShot: (id) => {
-      const shot = get().scene.shots.find((s) => s.id === id);
-      set({ activeShotId: id, playing: null, ...(shot ? { selectedId: shot.cameraId } : {}) });
+      const { scene, playhead } = get();
+      const shot = scene.shots.find((s) => s.id === id);
+      if (!shot) {
+        set({ activeShotId: null, playing: null });
+        return;
+      }
+      const start = shotStart(scene.shots, shot.id);
+      const inside = playhead >= start && playhead < start + shot.duration;
+      set({ activeShotId: id, playing: null, selectedId: shot.cameraId, playhead: inside ? playhead : start });
     },
     setTransformMode: (m) => set({ transformMode: m }),
     setTool: (t) => set({ tool: t }),
@@ -488,8 +520,127 @@ export const useStore = create<Store>((set, get) => {
       get().notify(`Işık standardı uygulandı: key/fill/back ${s.houseKelvin}K · practical ${s.practicalKelvin}K`);
     },
 
-    play: (shotId) => set({ playing: { shotId, start: performance.now() }, activeShotId: shotId }),
+    play: (shotId) => {
+      const { scene } = get();
+      const shot = scene.shots.find((s) => s.id === shotId);
+      if (!shot) return;
+      const from = shotStart(scene.shots, shotId);
+      set({ playing: { start: performance.now(), from, until: from + shot.duration }, playhead: from, activeShotId: shotId, selectedId: shot.cameraId });
+    },
+    playSequence: () => {
+      const { scene, playhead } = get();
+      const total = totalDuration(scene.shots);
+      if (!total) return;
+      const from = playhead >= total - 0.05 ? 0 : playhead;
+      set({ playing: { start: performance.now(), from, until: total }, playhead: from });
+    },
     stop: () => set({ playing: null }),
+    setPlayhead: (t) => {
+      const { scene, activeShotId } = get();
+      const total = totalDuration(scene.shots);
+      const pt = Math.max(0, Math.min(total, t));
+      const hit = shotAt(scene.shots, pt);
+      set({ playhead: pt, ...(hit && hit.shot.id !== activeShotId ? { activeShotId: hit.shot.id, selectedId: hit.shot.cameraId } : {}) });
+    },
+    setExportOpen: (v) => set({ exportOpen: v }),
+    replaceShot: (shot) => mutate((d) => ({ ...d, shots: d.shots.map((s) => (s.id === shot.id ? shot : s)) }), false),
+
+    splitAtPlayhead: () => {
+      const { scene, playhead } = get();
+      const hit = shotAt(scene.shots, playhead);
+      if (!hit) return;
+      const parts = splitShot(hit.shot, hit.local);
+      if (!parts) {
+        get().notify('Böl: playhead klibin içinde olmalı (kenarlardan en az 0,1 sn).');
+        return;
+      }
+      mutate((d) => {
+        const shots = [...d.shots];
+        shots.splice(hit.index, 1, parts[0], parts[1]);
+        return { ...d, shots };
+      });
+      set({ activeShotId: parts[1].id });
+    },
+
+    mergeWithNext: (shotId) => {
+      const { scene } = get();
+      const i = scene.shots.findIndex((s) => s.id === shotId);
+      const a = scene.shots[i];
+      const b = scene.shots[i + 1];
+      if (!a || !b) {
+        get().notify('Birleştir: sağında klip yok.');
+        return;
+      }
+      const cam = scene.cameras.find((c) => c.id === a.cameraId);
+      const merged = cam ? mergeShots(a, b, cam) : null;
+      if (!merged) {
+        get().notify('Sadece aynı kameranın art arda gelen klipleri birleştirilebilir.');
+        return;
+      }
+      mutate((d) => {
+        const shots = [...d.shots];
+        shots.splice(i, 2, merged);
+        return { ...d, shots };
+      });
+      set({ activeShotId: merged.id });
+    },
+
+    addKeyframe: () => {
+      const { scene, playhead } = get();
+      const hit = shotAt(scene.shots, playhead);
+      if (!hit) {
+        get().notify('Keyframe için önce bir shot gerekli.');
+        return;
+      }
+      const cam = scene.cameras.find((c) => c.id === hit.shot.cameraId);
+      if (!cam) return;
+      const t = Math.round(hit.local * 100) / 100;
+      const base = bakeKeys(hit.shot, cam);
+      // First keyframe on a preset shot: keep the move's shape as baked keys, then add the camera's current pose.
+      const keys = base.filter((k) => Math.abs(k.t - t) > 0.05);
+      keys.push({ t, position: [...cam.position], target: [...cam.target], focalMm: cam.focalMm });
+      mutate((d) => ({
+        ...d,
+        shots: d.shots.map((s) => (s.id === hit.shot.id ? { ...s, keyframes: sortKeys(keys), move: 'static', amount: 0, range: undefined } : s)),
+      }));
+      get().notify(`Keyframe eklendi: ${cam.name} @ ${t.toFixed(2)} sn — kamerayı taşı, playhead'i kaydır, tekrar K.`);
+    },
+
+    removeKeyframe: (shotId, index) =>
+      mutate((d) => ({
+        ...d,
+        shots: d.shots.map((s) => {
+          if (s.id !== shotId || !s.keyframes) return s;
+          const keys = sortKeys(s.keyframes).filter((_, i) => i !== index);
+          return { ...s, keyframes: keys.length ? keys : undefined };
+        }),
+      })),
+
+    goToKeyframe: (shotId, index) => {
+      const { scene } = get();
+      const shot = scene.shots.find((s) => s.id === shotId);
+      const k = shot?.keyframes ? sortKeys(shot.keyframes)[index] : undefined;
+      if (!shot || !k) return;
+      mutate((d) => ({
+        ...d,
+        cameras: d.cameras.map((c) => (c.id === shot.cameraId ? { ...c, position: [...k.position], target: [...k.target], focalMm: k.focalMm } : c)),
+      }));
+      set({ playhead: shotStart(scene.shots, shotId) + k.t, activeShotId: shotId, selectedId: shot.cameraId });
+    },
+
+    clearKeyframes: (shotId) => {
+      const { scene } = get();
+      const shot = scene.shots.find((s) => s.id === shotId);
+      const cam = shot && scene.cameras.find((c) => c.id === shot.cameraId);
+      if (!shot || !cam) return;
+      // Keep the camera where the shot started so the framing doesn't jump.
+      const p = evalShot(shot, cam, 0);
+      mutate((d) => ({
+        ...d,
+        cameras: d.cameras.map((c) => (c.id === cam.id ? { ...c, position: p.position, target: p.target, focalMm: p.focalMm } : c)),
+        shots: d.shots.map((s) => (s.id === shotId ? { ...s, keyframes: undefined } : s)),
+      }));
+    },
   };
 });
 

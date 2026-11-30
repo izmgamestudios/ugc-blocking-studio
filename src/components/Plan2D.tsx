@@ -6,7 +6,7 @@ import type { CameraEntity, LightEntity, PropEntity, Vec3 } from '../types';
 import { roundTo, toDeg } from '../lib/math';
 import { hFovRad } from '../lib/lens';
 import { kelvinToHex } from '../lib/kelvin';
-import { samplePath } from '../lib/moves';
+import { evalShot, sortKeys } from '../lib/shots';
 import { inRoom, sceneBounds } from '../lib/scene';
 import { PRESET_MAP } from '../lib/library';
 import { isEditable, isVisible, layerState, ROOMS_LAYER } from '../lib/layers';
@@ -339,19 +339,39 @@ export function Plan2D() {
           <PropShape key={p.id} p={p} selected={p.id === selectedId} onDown={(e) => startEntity(e, p.id, 'prop', 'body', p.position)} />
         ))}
 
-        {activeShot && activeShot.move !== 'static' && (() => {
+        {activeShot && (() => {
           const c = scene.cameras.find((x) => x.id === activeShot.cameraId);
           if (!c) return null;
-          const pts = samplePath({ position: c.position, target: c.target }, activeShot.move, activeShot.amount);
+          const keyed = !!activeShot.keyframes?.length;
+          if (!keyed && activeShot.move === 'static') return null;
+          const n = 24;
+          const pts = Array.from({ length: n + 1 }, (_, i) => evalShot(activeShot, c, (activeShot.duration * i) / n).position);
           return (
-            <polyline
-              points={pts.map((p) => `${p[0]},${p[2]}`).join(' ')}
-              fill="none"
-              stroke="#ffd166"
-              strokeWidth={2}
-              strokeDasharray="4 3"
-              vectorEffect="non-scaling-stroke"
-            />
+            <g pointerEvents="none">
+              <polyline
+                points={pts.map((p) => `${p[0]},${p[2]}`).join(' ')}
+                fill="none"
+                stroke="#ffd166"
+                strokeWidth={2}
+                strokeDasharray="4 3"
+                vectorEffect="non-scaling-stroke"
+              />
+              {keyed &&
+                sortKeys(activeShot.keyframes ?? []).map((k, i) => (
+                  <rect
+                    key={i}
+                    x={k.position[0] - px * 5}
+                    y={k.position[2] - px * 5}
+                    width={px * 10}
+                    height={px * 10}
+                    transform={`rotate(45 ${k.position[0]} ${k.position[2]})`}
+                    fill="#ffd166"
+                    stroke="#1d1f23"
+                    strokeWidth={1}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
+            </g>
           );
         })()}
 
