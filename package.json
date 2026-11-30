@@ -1,0 +1,35 @@
+{
+  "name": "ugc-blocking-studio",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Low-poly greybox previz: place props, cameras and lights in 2D/3D, plan cinematic shots and export sketch storyboards.",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c green,cyan \"node server/index.mjs\" \"vite\"",
+    "dev:web": "vite",
+    "dev:api": "node server/index.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/index.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

@@ -1,0 +1,126 @@
+// src/types.ts
+// Scene units: meters. Axes follow three.js: x = east, y = up, z = south (2D plan: x → right, z → down).
+
+export type Vec3 = [number, number, number];
+
+export type PropKind = 'box' | 'cylinder' | 'person' | 'wall';
+
+export interface PropEntity {
+  id: string;
+  type: 'prop';
+  name: string;
+  kind: PropKind;
+  /** Center of the bounding box. */
+  position: Vec3;
+  /** Rotation around Y in radians (three.js convention). */
+  rotationY: number;
+  /** Width (x), height (y), depth (z). */
+  size: Vec3;
+  /** Main subject of the room — auto camera A/B aim here. */
+  hero?: boolean;
+  /** Detail focus — auto camera C (overhead/insert) aims here. */
+  detail?: boolean;
+  locked?: boolean;
+}
+
+export type Aspect = '9:16' | '16:9' | '1:1' | '4:5';
+
+export interface CameraEntity {
+  id: string;
+  type: 'camera';
+  name: string;
+  position: Vec3;
+  target: Vec3;
+  /** Full-frame equivalent focal length. */
+  focalMm: number;
+  aspect: Aspect;
+  roomId?: string;
+  /** Created by an auto tool (replaced on re-run). */
+  auto?: boolean;
+}
+
+export type LightRole = 'key' | 'fill' | 'back' | 'practical';
+
+export interface LightEntity {
+  id: string;
+  type: 'light';
+  name: string;
+  role: LightRole;
+  position: Vec3;
+  target: Vec3;
+  kelvin: number;
+  /** 0–3, relative. */
+  intensity: number;
+  roomId?: string;
+  /** Camera id this rig was generated for (3-point tool). */
+  rigFor?: string;
+}
+
+export type Entity = PropEntity | CameraEntity | LightEntity;
+
+export interface WallHeights {
+  n: number;
+  s: number;
+  e: number;
+  w: number;
+}
+
+export interface Room {
+  id: string;
+  code: string;
+  name: string;
+  /** [x, z, width, depth] in meters. */
+  rect: [number, number, number, number];
+  isSet: boolean;
+  /** Wall height per side (0 = open side). */
+  walls: WallHeights;
+}
+
+export type ShotSize = 'EWS' | 'WS' | 'MS' | 'MCU' | 'CU' | 'ECU' | 'INSERT' | 'OVERHEAD';
+
+export type CameraMove =
+  | 'static'
+  | 'dolly-in'
+  | 'dolly-out'
+  | 'truck-left'
+  | 'truck-right'
+  | 'pan-left'
+  | 'pan-right'
+  | 'orbit-left'
+  | 'orbit-right'
+  | 'crane-up'
+  | 'crane-down';
+
+export interface Shot {
+  id: string;
+  cameraId: string;
+  title: string;
+  size: ShotSize;
+  move: CameraMove;
+  /** Meters for dolly/truck/crane, degrees for pan/orbit. */
+  amount: number;
+  /** Seconds. */
+  duration: number;
+  notes: string;
+}
+
+export interface SceneSettings {
+  houseKelvin: number;
+  practicalKelvin: number;
+  wallHeight: number;
+  /** Grid snap in meters (0 = off). */
+  snap: number;
+}
+
+export interface SceneDoc {
+  id: string;
+  name: string;
+  version: 1;
+  rooms: Room[];
+  props: PropEntity[];
+  cameras: CameraEntity[];
+  lights: LightEntity[];
+  shots: Shot[];
+  settings: SceneSettings;
+  updatedAt: string;
+}
