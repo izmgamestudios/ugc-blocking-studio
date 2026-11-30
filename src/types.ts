@@ -3,7 +3,7 @@
 
 export type Vec3 = [number, number, number];
 
-export type PropKind = 'box' | 'cylinder' | 'person' | 'wall';
+export type PropKind = 'box' | 'cylinder' | 'person' | 'wall' | 'preset';
 
 export interface PropEntity {
   id: string;
@@ -18,6 +18,10 @@ export interface PropEntity {
   size: Vec3;
   /** Main subject of the room — auto camera A/B aim here. */
   hero?: boolean;
+  /** Library preset id when kind === 'preset'. */
+  preset?: string;
+  /** Layer id (see SceneDoc.layers). */
+  layer?: string;
   /** Detail focus — auto camera C (overhead/insert) aims here. */
   detail?: boolean;
   locked?: boolean;
@@ -112,6 +116,15 @@ export interface SceneSettings {
   snap: number;
 }
 
+export interface Layer {
+  id: string;
+  name: string;
+  visible: boolean;
+  locked: boolean;
+  /** Built-in layers cannot be deleted. */
+  builtin?: boolean;
+}
+
 export interface SceneDoc {
   id: string;
   name: string;
@@ -121,6 +134,8 @@ export interface SceneDoc {
   cameras: CameraEntity[];
   lights: LightEntity[];
   shots: Shot[];
+  /** Optional for files saved before layers existed. */
+  layers?: Layer[];
   settings: SceneSettings;
   updatedAt: string;
 }

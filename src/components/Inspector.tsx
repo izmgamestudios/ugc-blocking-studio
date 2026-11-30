@@ -7,8 +7,27 @@ import { fix, toDeg, toRad } from '../lib/math';
 import { ASPECTS, FOCAL_PRESETS, SHOT_SIZES, SHOT_SIZE_LABEL, vFovDeg } from '../lib/lens';
 import { kelvinToHex } from '../lib/kelvin';
 import { NumField, RangeField, SelectField, TextField, Vec3Field } from './Fields';
+import { PRESET_MAP } from '../lib/library';
+import { getLayers, layerOf, SYSTEM_LAYERS } from '../lib/layers';
 
 const PROP_KINDS: readonly PropKind[] = ['box', 'cylinder', 'person', 'wall'];
+
+function LayerSelect({ id, current }: { id: string; current: string }) {
+  const scene = useStore((s) => s.scene);
+  const options = getLayers(scene).filter((l) => !SYSTEM_LAYERS.has(l.id));
+  return (
+    <label className="text">
+      <span>Katman</span>
+      <select value={current} onChange={(e) => useStore.getState().assignLayer(id, e.target.value)}>
+        {options.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 const LIGHT_ROLES: readonly LightRole[] = ['key', 'fill', 'back', 'practical'];
 
 export function Inspector() {
@@ -25,7 +44,12 @@ export function Inspector() {
       <div className="inspector">
         <h3>Obje</h3>
         <TextField label="Ad" value={e.name} onChange={(v) => st.updateProp(e.id, { name: v })} />
-        <SelectField label="Tip" value={e.kind} options={PROP_KINDS} onChange={(v) => st.updateProp(e.id, { kind: v })} />
+        {e.kind === 'preset' ? (
+          <div className="muted small">Kütüphane: {PRESET_MAP[e.preset ?? '']?.name ?? e.preset} · {PRESET_MAP[e.preset ?? '']?.category}</div>
+        ) : (
+          <SelectField label="Tip" value={e.kind} options={PROP_KINDS} onChange={(v) => st.updateProp(e.id, { kind: v })} />
+        )}
+        <LayerSelect id={e.id} current={layerOf(e)} />
         <Vec3Field label="Konum (m)" value={e.position} onChange={(v) => st.updateProp(e.id, { position: v })} />
         <Vec3Field label="Boyut G·Y·D (m)" value={e.size} onChange={(v) => st.updateProp(e.id, { size: [Math.max(0.01, v[0]), Math.max(0.01, v[1]), Math.max(0.01, v[2])] })} />
         <NumField label="Dönüş °" value={toDeg(e.rotationY)} step={15} onChange={(v) => st.updateProp(e.id, { rotationY: toRad(v) })} />
@@ -36,6 +60,9 @@ export function Inspector() {
         </div>
         <div className="btns">
           <button type="button" onClick={() => { st.checkpoint(); st.updateProp(e.id, { position: [e.position[0], e.size[1] / 2, e.position[2]] }); }}>Zemine oturt</button>
+          {e.kind === 'preset' && PRESET_MAP[e.preset ?? ''] && (
+            <button type="button" onClick={() => { st.checkpoint(); st.updateProp(e.id, { size: [...PRESET_MAP[e.preset ?? ''].size] }); }}>Orijinal boyut</button>
+          )}
           <button type="button" onClick={st.duplicateSelected}>Çoğalt</button>
           <button type="button" className="danger" onClick={st.removeSelected}>Sil</button>
         </div>
@@ -146,7 +173,7 @@ export function Inspector() {
       <div className="muted small">
         {scene.rooms.length} oda · {scene.props.length} obje · {scene.cameras.length} kamera · {scene.lights.length} ışık · {scene.shots.length} shot
       </div>
-      <div className="muted small">İpucu: planda bir odaya tıkla → “Oto A/B/C”. Kısayollar: G taşı · R döndür · Q/E ±15° · Ctrl+D çoğalt · Del sil · Ctrl+Z/Y.</div>
+      <div className="muted small">İpucu: planda bir odaya tıkla → “Oto A/B/C”. Kısayollar: G taşı · R döndür · S ölçekle · O oda çiz · Q/E ±15° · Ctrl+D çoğalt · Del sil · Ctrl+Z/Y.</div>
     </div>
   );
 }

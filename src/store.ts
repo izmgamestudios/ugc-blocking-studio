@@ -1,6 +1,7 @@
 // src/store.ts
 import { create } from 'zustand';
 import type {
+  Layer,
   CameraEntity,
   LightEntity,
   LightRole,
@@ -18,8 +19,12 @@ import { createUgcHouse, emptyScene } from './presets/ugcHouse';
 import { aimAtHero, applyHouseStandard, autoAngles, frameForSize, heroOfRoom, subjectPoint, threePoint } from './lib/auto';
 import { clampToRoom, findEntity, isSceneDoc, roomAt, roomCenter, sceneBounds } from './lib/scene';
 import { suggestSize } from './lib/lens';
+import { PRESET_MAP } from './lib/library';
+import { DEFAULT_PROP_LAYER, getLayers, isEditable, SYSTEM_LAYERS } from './lib/layers';
+import { lib } from './presets/ugcHouse';
 
-export type TransformMode = 'translate' | 'rotate';
+export type TransformMode = 'translate' | 'rotate' | 'scale';
+export type Tool = 'select' | 'room';
 
 const AUTOSAVE_KEY = 'ugc-blocking-studio:autosave';
 const HISTORY = 80;
@@ -37,6 +42,7 @@ export interface Store {
   selectedRoomId: string | null;
   activeShotId: string | null;
   transformMode: TransformMode;
+  tool: Tool;
   cutaway: boolean;
   editorSketch: boolean;
   viewSketch: boolean;
@@ -54,6 +60,16 @@ export interface Store {
   selectRoom: (id: string | null) => void;
   setActiveShot: (id: string | null) => void;
   setTransformMode: (m: TransformMode) => void;
+  setTool: (t: Tool) => void;
+  addPreset: (presetId: string, at?: [number, number]) => void;
+  addRoomRect: (rect: [number, number, number, number]) => void;
+  moveRoomBy: (roomId: string, dx: number, dz: number, contentIds: string[]) => void;
+  commitScale: (id: string, size: Vec3, position: Vec3) => void;
+  updateLayer: (id: string, patch: Partial<Layer>) => void;
+  addLayer: (name: string) => void;
+  removeLayer: (id: string) => void;
+  moveLayer: (id: string, dir: -1 | 1) => void;
+  assignLayer: (entityId: string, layerId: string) => void;
   toggleCutaway: () => void;
   toggleEditorSketch: () => void;
   setViewSketch: (v: boolean) => void;
@@ -68,7 +84,7 @@ export interface Store {
   updateSettings: (patch: Partial<SceneSettings>) => void;
 
   addRoom: () => void;
-  addProp: (kind: PropKind) => void;
+  addProp: (kind: BasicKind) => void;
   addCamera: () => void;
   addLight: (role: LightRole) => void;
   removeSelected: () => void;
@@ -104,7 +120,9 @@ function loadInitial(): SceneDoc {
 
 const stamp = (d: SceneDoc): SceneDoc => ({ ...d, updatedAt: new Date().toISOString() });
 
-const DEFAULT_SIZE: Record<PropKind, Vec3> = {
+type BasicKind = Exclude<PropKind, 'preset'>;
+
+const DEFAULT_SIZE: Record<BasicKind, Vec3> = {
   box: [0.6, 0.6, 0.6],
   cylinder: [0.5, 0.8, 0.5],
   person: [0.5, 1.7, 0.35],
@@ -139,6 +157,7 @@ export const useStore = create<Store>((set, get) => {
     selectedRoomId: null,
     activeShotId: null,
     transformMode: 'translate',
+    tool: 'select',
     cutaway: true,
     editorSketch: false,
     viewSketch: false,
@@ -174,6 +193,75 @@ export const useStore = create<Store>((set, get) => {
       set({ activeShotId: id, playing: null, ...(shot ? { selectedId: shot.cameraId } : {}) });
     },
     setTransformMode: (m) => set({ transformMode: m }),
+    setTool: (t) => set({ tool: t }),
+
+    addPreset: (presetId, at) => {
+      const pr = PRESET_MAP[presetId];
+      if (!pr) return;
+      const { scene } = get();
+      const drop = at ? { p: [at[0], 0, at[1]] as Vec3 } : dropPoint(0);
+      const prop = lib(presetId, [drop.p[0], drop.p[2]], {}, scene.settings.wallHeight);
+      const n = scene.props.filter((p) => p.preset === presetId).length;
+      if (n) prop.name = `${pr.name} ${n + 1}`;
+      mutate((d) => ({ ...d, props: [...d.props, prop] }));
+      set({ selectedId: prop.id });
+    },
+
+    addRoomRect: (rect) => {
+      const { scene } = get();
+      const h = scene.settings.wallHeight;
+      const n = scene.rooms.length + 1;
+      const room: Room = { id: uid('room'), code: `R${n}`, name: `Oda ${n}`, rect, isSet: true, walls: { n: h, s: h, e: h, w: h } };
+      mutate((d) => ({ ...d, rooms: [...d.rooms, room] }));
+      set({ selectedRoomId: room.id, selectedId: null, tool: 'select' });
+    },
+
+    moveRoomBy: (roomId, dx, dz, ids) => {
+      const set2 = new Set(ids);
+      const mv = (v: Vec3): Vec3 => [v[0] + dx, v[1], v[2] + dz];
+      mutate(
+        (d) => ({
+          ...d,
+          rooms: d.rooms.map((r) => (r.id === roomId ? { ...r, rect: [r.rect[0] + dx, r.rect[1] + dz, r.rect[2], r.rect[3]] } : r)),
+          props: d.props.map((p) => (set2.has(p.id) ? { ...p, position: mv(p.position) } : p)),
+          cameras: d.cameras.map((c) => (set2.has(c.id) ? { ...c, position: mv(c.position), target: mv(c.target) } : c)),
+          lights: d.lights.map((l) => (set2.has(l.id) ? { ...l, position: mv(l.position), target: mv(l.target) } : l)),
+        }),
+        false,
+      );
+    },
+
+    commitScale: (id, size, position) =>
+      mutate((d) => ({ ...d, props: d.props.map((p) => (p.id === id ? { ...p, size, position } : p)) }), false),
+
+    updateLayer: (id, patch) =>
+      mutate((d) => ({ ...d, layers: getLayers(d).map((l) => (l.id === id ? { ...l, ...patch } : l)) })),
+    addLayer: (name) => {
+      const layer: Layer = { id: uid('layer'), name: name.slice(0, 40) || 'Yeni katman', visible: true, locked: false };
+      mutate((d) => ({ ...d, layers: [...getLayers(d), layer] }));
+    },
+    removeLayer: (id) => {
+      const l = getLayers(get().scene).find((x) => x.id === id);
+      if (!l || l.builtin) return;
+      mutate((d) => ({
+        ...d,
+        layers: getLayers(d).filter((x) => x.id !== id),
+        props: d.props.map((p) => (p.layer === id ? { ...p, layer: DEFAULT_PROP_LAYER } : p)),
+      }));
+    },
+    moveLayer: (id, dir) =>
+      mutate((d) => {
+        const ls = [...getLayers(d)];
+        const i = ls.findIndex((l) => l.id === id);
+        const j = i + dir;
+        if (i < 0 || j < 0 || j >= ls.length) return d;
+        [ls[i], ls[j]] = [ls[j], ls[i]];
+        return { ...d, layers: ls };
+      }),
+    assignLayer: (entityId, layerId) => {
+      if (SYSTEM_LAYERS.has(layerId)) return;
+      mutate((d) => ({ ...d, props: d.props.map((p) => (p.id === entityId ? { ...p, layer: layerId } : p)) }));
+    },
     toggleCutaway: () => set((s) => ({ cutaway: !s.cutaway })),
     toggleEditorSketch: () => set((s) => ({ editorSketch: !s.editorSketch })),
     setViewSketch: (v) => set({ viewSketch: v }),
@@ -219,6 +307,7 @@ export const useStore = create<Store>((set, get) => {
         position: p,
         rotationY: 0,
         size: [...size],
+        layer: kind === 'wall' ? 'mimari' : DEFAULT_PROP_LAYER,
       };
       mutate((d) => ({ ...d, props: [...d.props, prop] }));
       set({ selectedId: prop.id });
@@ -266,7 +355,7 @@ export const useStore = create<Store>((set, get) => {
       const { selectedId, selectedRoomId, scene } = get();
       if (selectedId) {
         const e = findEntity(scene, selectedId);
-        if (!e || (e.type === 'prop' && e.locked)) return;
+        if (!e || !isEditable(scene, e)) return;
         mutate((d) => ({
           ...d,
           props: d.props.filter((x) => x.id !== selectedId),
@@ -304,7 +393,7 @@ export const useStore = create<Store>((set, get) => {
     rotateSelected: (delta) => {
       const { selectedId, scene } = get();
       const e = findEntity(scene, selectedId);
-      if (!e || e.type !== 'prop' || e.locked) return;
+      if (!e || e.type !== 'prop' || !isEditable(scene, e)) return;
       mutate((d) => ({
         ...d,
         props: d.props.map((p) => (p.id === e.id ? { ...p, rotationY: p.rotationY + delta } : p)),

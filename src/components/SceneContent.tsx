@@ -9,6 +9,8 @@ import type { CameraEntity, LightEntity, PropEntity, Room } from '../types';
 import { kelvinToHex } from '../lib/kelvin';
 import { aspectRatio, vFovRad } from '../lib/lens';
 import { registerRef } from '../lib/registry';
+import { PRESET_MAP, type PresetPart } from '../lib/library';
+import { isEditable, isVisible, layerState, ROOMS_LAYER } from '../lib/layers';
 
 const SELECT = '#f5a524';
 
@@ -32,17 +34,68 @@ function Surface({ sketch, color, selected }: { sketch: boolean; color?: string;
 
 const edgeColor = (sketch: boolean) => (sketch ? '#2b2b2b' : '#5d5d5d');
 
-function PropMesh({ p, sketch, editor, selected }: Look & { p: PropEntity; selected: boolean }) {
-  const onClick = editor
-    ? (e: ThreeEvent<MouseEvent>) => {
-        e.stopPropagation();
-        useStore.getState().select(p.id);
-      }
-    : undefined;
+const TONE_GREY: Record<NonNullable<PresetPart['tone']>, string> = { light: '#b9b9b9', dark: '#6f6f6f', accent: '#8f9f8a' };
+const TONE_SKETCH: Record<NonNullable<PresetPart['tone']>, string> = { light: '#fbfaf7', dark: '#d9d4ca', accent: '#e6ebe2' };
+
+function PresetParts({ p, sketch, selected }: { p: PropEntity; sketch: boolean; selected: boolean }) {
+  const pr = p.preset ? PRESET_MAP[p.preset] : undefined;
+  if (!pr) return null;
+  const [W, H, D] = p.size;
+  return (
+    <>
+      {pr.parts.map((part, i) => {
+        const pos: [number, number, number] = [part.pos[0] * W, part.pos[1] * H, part.pos[2] * D];
+        const sx = part.size[0] * W;
+        const sy = part.size[1] * H;
+        const sz = part.size[2] * D;
+        const color = part.tone ? (sketch ? TONE_SKETCH : TONE_GREY)[part.tone] : undefined;
+        if (part.shape === 'cyl') {
+          const axis = part.axis ?? 'y';
+          // Unit cylinder along Y, rotated to its axis; scale is applied before rotation.
+          const rot: [number, number, number] = axis === 'x' ? [0, 0, Math.PI / 2] : axis === 'z' ? [Math.PI / 2, 0, 0] : [0, 0, 0];
+          const scl: [number, number, number] = axis === 'x' ? [sy, sx, sz] : axis === 'z' ? [sx, sz, sy] : [sx, sy, sz];
+          return (
+            <mesh key={i} position={pos} rotation={rot} scale={scl} castShadow receiveShadow>
+              <cylinderGeometry args={[0.5, 0.5, 1, 14]} />
+              <Surface sketch={sketch} selected={selected} color={color} />
+              <Edges threshold={25} color={edgeColor(sketch)} />
+            </mesh>
+          );
+        }
+        if (part.shape === 'sphere') {
+          return (
+            <mesh key={i} position={pos} scale={[sx, sy, sz]} castShadow receiveShadow>
+              <icosahedronGeometry args={[0.5, 1]} />
+              <Surface sketch={sketch} selected={selected} color={color} />
+              <Edges threshold={25} color={edgeColor(sketch)} />
+            </mesh>
+          );
+        }
+        return (
+          <mesh key={i} position={pos} scale={[sx, sy, sz]} castShadow receiveShadow>
+            <boxGeometry args={[1, 1, 1]} />
+            <Surface sketch={sketch} selected={selected} color={color} />
+            <Edges threshold={15} color={edgeColor(sketch)} />
+          </mesh>
+        );
+      })}
+    </>
+  );
+}
+
+function PropMesh({ p, sketch, editor, selected, editable }: Look & { p: PropEntity; selected: boolean; editable: boolean }) {
+  const onClick =
+    editor && editable
+      ? (e: ThreeEvent<MouseEvent>) => {
+          e.stopPropagation();
+          useStore.getState().select(p.id);
+        }
+      : undefined;
   const [w, h, d] = p.size;
   const tint = p.hero && !sketch ? '#8f9f8a' : undefined;
   return (
     <group ref={registerRef(p.id, editor)} position={p.position} rotation={[0, p.rotationY, 0]} onClick={onClick}>
+      {p.kind === 'preset' && <PresetParts p={p} sketch={sketch} selected={selected} />}
       {p.kind === 'cylinder' && (
         <mesh castShadow receiveShadow>
           <cylinderGeometry args={[w / 2, w / 2, h, 14]} />
@@ -229,25 +282,29 @@ export function SceneContent({ editor, sketch }: Look) {
   const selectedRoomId = useStore((s) => s.selectedRoomId);
   const cutaway = useStore((s) => editor && s.cutaway);
   const activeCamId = useStore((s) => s.scene.shots.find((x) => x.id === s.activeShotId)?.cameraId ?? null);
+  const roomsLayer = layerState(scene, ROOMS_LAYER);
   return (
     <>
       <ambientLight intensity={sketch ? 0.6 : 0.32} />
       <hemisphereLight args={['#ffffff', '#3d3d3d', sketch ? 0.55 : 0.5]} />
       {sketch && <directionalLight position={[-4, 10, 6]} intensity={0.9} />}
       {!sketch && <directionalLight position={[6, 12, -6]} intensity={0.35} />}
-      {scene.rooms.map((r) => (
-        <RoomMesh key={r.id} r={r} sketch={sketch} editor={editor} cutaway={cutaway} selected={r.id === selectedRoomId} />
-      ))}
-      {scene.props.map((p) => (
-        <PropMesh key={p.id} p={p} sketch={sketch} editor={editor} selected={editor && p.id === selectedId} />
-      ))}
+      {roomsLayer.visible &&
+        scene.rooms.map((r) => (
+          <RoomMesh key={r.id} r={r} sketch={sketch} editor={editor && !roomsLayer.locked} cutaway={cutaway} selected={r.id === selectedRoomId} />
+        ))}
+      {scene.props
+        .filter((p) => isVisible(scene, p))
+        .map((p) => (
+          <PropMesh key={p.id} p={p} sketch={sketch} editor={editor} editable={isEditable(scene, p)} selected={editor && p.id === selectedId} />
+        ))}
       {scene.lights.map((l) => (
-        <LightRig key={l.id} l={l} sketch={sketch} editor={editor} selected={l.id === selectedId} />
+        <LightRig key={l.id} l={l} sketch={sketch} editor={editor && isVisible(scene, l)} selected={l.id === selectedId} />
       ))}
       {editor &&
-        scene.cameras.map((c) => (
-          <CameraGizmo key={c.id} c={c} selected={c.id === selectedId} active={c.id === activeCamId} />
-        ))}
+        scene.cameras
+          .filter((c) => isVisible(scene, c))
+          .map((c) => <CameraGizmo key={c.id} c={c} selected={c.id === selectedId} active={c.id === activeCamId} />)}
     </>
   );
 }

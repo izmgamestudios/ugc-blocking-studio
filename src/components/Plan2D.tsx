@@ -7,13 +7,21 @@ import { roundTo, toDeg } from '../lib/math';
 import { hFovRad } from '../lib/lens';
 import { kelvinToHex } from '../lib/kelvin';
 import { samplePath } from '../lib/moves';
-import { sceneBounds } from '../lib/scene';
+import { inRoom, sceneBounds } from '../lib/scene';
+import { PRESET_MAP } from '../lib/library';
+import { isEditable, isVisible, layerState, ROOMS_LAYER } from '../lib/layers';
+
+export const PRESET_DND_TYPE = 'application/x-ugc-preset';
+type Corner = 'nw' | 'ne' | 'sw' | 'se';
 
 type VB = [number, number, number, number];
 type Part = 'body' | 'target';
 
 type Drag =
   | { kind: 'pan'; sx: number; sy: number; vb: VB; moved: boolean; roomId: string | null }
+  | { kind: 'draw'; start: [number, number] }
+  | { kind: 'room-move'; id: string; start: [number, number]; applied: [number, number]; ids: string[]; moved: boolean }
+  | { kind: 'room-resize'; id: string; corner: Corner; orig: [number, number, number, number] }
   | { kind: 'entity'; id: string; etype: 'prop' | 'camera' | 'light'; part: Part; off: [number, number]; both: boolean };
 
 const SEL = '#f5a524';
@@ -23,6 +31,9 @@ export function Plan2D() {
   const selectedId = useStore((s) => s.selectedId);
   const selectedRoomId = useStore((s) => s.selectedRoomId);
   const activeShotId = useStore((s) => s.activeShotId);
+  const tool = useStore((s) => s.tool);
+  const [draft, setDraft] = useState<[number, number, number, number] | null>(null);
+  const roomsLayer = layerState(scene, ROOMS_LAYER);
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
 
@@ -52,7 +63,7 @@ export function Plan2D() {
     return () => svg.removeEventListener('wheel', onWheel);
   }, []);
 
-  const toWorld = (e: React.PointerEvent): [number, number] => {
+  const toWorld = (e: { clientX: number; clientY: number }): [number, number] => {
     const svg = svgRef.current;
     const m = svg?.getScreenCTM();
     if (!svg || !m) return [0, 0];
@@ -61,26 +72,118 @@ export function Plan2D() {
   };
 
   const startEntity = (e: React.PointerEvent, id: string, etype: 'prop' | 'camera' | 'light', part: Part, at: Vec3) => {
+    if (useStore.getState().tool === 'room') return; // let the room tool receive the press
     e.stopPropagation();
     if (e.button !== 0) return;
     const st = useStore.getState();
+    const ent =
+      etype === 'prop'
+        ? st.scene.props.find((p) => p.id === id)
+        : etype === 'camera'
+          ? st.scene.cameras.find((c) => c.id === id)
+          : st.scene.lights.find((l) => l.id === id);
+    if (!ent || !isEditable(st.scene, ent)) return;
     st.select(id);
-    const ent = etype === 'prop' ? st.scene.props.find((p) => p.id === id) : undefined;
-    if (ent?.locked) return;
     st.checkpoint();
     svgRef.current?.setPointerCapture(e.pointerId);
     const [wx, wz] = toWorld(e);
     drag.current = { kind: 'entity', id, etype, part, off: [wx - at[0], wz - at[2]], both: e.altKey };
   };
 
+  const snapPt = (p: [number, number], free = false): [number, number] => {
+    const sn = free ? 0 : useStore.getState().scene.settings.snap || 0.05;
+    return [roundTo(p[0], sn), roundTo(p[1], sn)];
+  };
+
   const onDown = (e: React.PointerEvent, roomId: string | null = null) => {
+    if (e.button !== 0 && e.button !== 1) return;
     svgRef.current?.setPointerCapture(e.pointerId);
+    const st = useStore.getState();
+    if (st.tool === 'room' && e.button === 0) {
+      const p = snapPt(toWorld(e), e.shiftKey);
+      drag.current = { kind: 'draw', start: p };
+      setDraft([p[0], p[1], 0, 0]);
+      return;
+    }
+    const lockedRooms = layerState(st.scene, ROOMS_LAYER).locked;
+    if (e.button === 0 && roomId && roomId === st.selectedRoomId && !lockedRooms) {
+      const r = st.scene.rooms.find((x) => x.id === roomId);
+      if (r) {
+        const inside = <T extends { id: string; position: Vec3 }>(arr: T[]) => arr.filter((x) => inRoom(r, x.position)).map((x) => x.id);
+        st.checkpoint();
+        drag.current = {
+          kind: 'room-move',
+          id: roomId,
+          start: toWorld(e),
+          applied: [0, 0],
+          ids: [...inside(st.scene.props.filter((p) => isEditable(st.scene, p))), ...inside(st.scene.cameras), ...inside(st.scene.lights)],
+          moved: false,
+        };
+        return;
+      }
+    }
     drag.current = { kind: 'pan', sx: e.clientX, sy: e.clientY, vb, moved: false, roomId };
+  };
+
+  const startResize = (e: React.PointerEvent, id: string, corner: Corner, rect: [number, number, number, number]) => {
+    e.stopPropagation();
+    if (e.button !== 0) return;
+    useStore.getState().checkpoint();
+    svgRef.current?.setPointerCapture(e.pointerId);
+    drag.current = { kind: 'room-resize', id, corner, orig: [...rect] };
+  };
+
+  const onDragOver = (e: React.DragEvent) => {
+    if (e.dataTransfer.types.includes(PRESET_DND_TYPE)) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    }
+  };
+  const onDrop = (e: React.DragEvent) => {
+    const id = e.dataTransfer.getData(PRESET_DND_TYPE);
+    if (!id) return;
+    e.preventDefault();
+    useStore.getState().addPreset(id, snapPt(toWorld(e)));
   };
 
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d) return;
+    if (d.kind === 'draw') {
+      const p = snapPt(toWorld(e), e.shiftKey);
+      const x = Math.min(d.start[0], p[0]);
+      const z = Math.min(d.start[1], p[1]);
+      setDraft([x, z, Math.abs(p[0] - d.start[0]), Math.abs(p[1] - d.start[1])]);
+      return;
+    }
+    if (d.kind === 'room-move') {
+      const w = toWorld(e);
+      const sn = e.shiftKey ? 0 : useStore.getState().scene.settings.snap || 0.05;
+      const tx = roundTo(w[0] - d.start[0], sn);
+      const tz = roundTo(w[1] - d.start[1], sn);
+      const dx = tx - d.applied[0];
+      const dz = tz - d.applied[1];
+      if (dx || dz) {
+        d.moved = true;
+        d.applied = [tx, tz];
+        useStore.getState().moveRoomBy(d.id, dx, dz, d.ids);
+      }
+      return;
+    }
+    if (d.kind === 'room-resize') {
+      const [px, pz] = snapPt(toWorld(e), e.shiftKey);
+      const [x, z, w, dd] = d.orig;
+      let x1 = x;
+      let z1 = z;
+      let x2 = x + w;
+      let z2 = z + dd;
+      if (d.corner.includes('w')) x1 = Math.min(px, x2 - 0.5);
+      else x2 = Math.max(px, x1 + 0.5);
+      if (d.corner.includes('n')) z1 = Math.min(pz, z2 - 0.5);
+      else z2 = Math.max(pz, z1 + 0.5);
+      useStore.getState().updateRoom(d.id, { rect: [x1, z1, x2 - x1, z2 - z1] });
+      return;
+    }
     if (d.kind === 'pan') {
       const svg = svgRef.current;
       if (!svg) return;
@@ -123,8 +226,19 @@ export function Plan2D() {
     const d = drag.current;
     drag.current = null;
     svgRef.current?.releasePointerCapture(e.pointerId);
+    const st = useStore.getState();
+    if (d?.kind === 'draw') {
+      const r = draft;
+      setDraft(null);
+      if (r && r[2] >= 0.5 && r[3] >= 0.5) st.addRoomRect(r);
+      else st.notify('Oda en az 0,5 × 0,5 m olmalı — sürükleyerek çiz.');
+      return;
+    }
+    if (d?.kind === 'room-move' && !d.moved) {
+      st.select(null);
+      return;
+    }
     if (d?.kind === 'pan' && !d.moved) {
-      const st = useStore.getState();
       st.select(null);
       st.selectRoom(d.roomId);
     }
@@ -149,6 +263,9 @@ export function Plan2D() {
         onPointerDown={(e) => onDown(e)}
         onPointerMove={onMove}
         onPointerUp={onUp}
+        onDragOver={onDragOver}
+        onDrop={onDrop}
+        style={{ cursor: tool === 'room' ? 'crosshair' : undefined }}
         role="application"
         aria-label="2D kat planı editörü"
       >
@@ -159,7 +276,7 @@ export function Plan2D() {
         </defs>
         <rect x={vb[0] - 50} y={vb[1] - 50} width={vb[2] + 100} height={vb[3] + 100} fill="url(#grid-1m)" />
 
-        {scene.rooms.map((r) => {
+        {roomsLayer.visible && scene.rooms.map((r) => {
           const [x, z, w, d] = r.rect;
           const sel = r.id === selectedRoomId;
           const wall = (h: number, x1: number, y1: number, x2: number, y2: number, k: string) =>
@@ -186,11 +303,39 @@ export function Plan2D() {
               <text x={x + 0.12} y={z + font * 1.4} fontSize={font} fill={sel ? SEL : '#8b9098'} className="noselect">
                 {r.code} · {r.name}
               </text>
+              {sel && (
+                <text x={x + w - 0.12} y={z + d - font * 0.6} fontSize={font * 0.9} fill={SEL} textAnchor="end" className="noselect">
+                  {w.toFixed(2)} × {d.toFixed(2)} m · {(w * d).toFixed(1)} m²
+                </text>
+              )}
+              {sel && !roomsLayer.locked &&
+                (
+                  [
+                    ['nw', x, z],
+                    ['ne', x + w, z],
+                    ['sw', x, z + d],
+                    ['se', x + w, z + d],
+                  ] as [Corner, number, number][]
+                ).map(([c, cx, cz]) => (
+                  <rect
+                    key={c}
+                    x={cx - px * 6}
+                    y={cz - px * 6}
+                    width={px * 12}
+                    height={px * 12}
+                    fill={SEL}
+                    stroke="#1d1f23"
+                    strokeWidth={1}
+                    vectorEffect="non-scaling-stroke"
+                    style={{ cursor: c === 'nw' || c === 'se' ? 'nwse-resize' : 'nesw-resize' }}
+                    onPointerDown={(e) => startResize(e, r.id, c, r.rect)}
+                  />
+                ))}
             </g>
           );
         })}
 
-        {scene.props.map((p) => (
+        {scene.props.filter((p) => isVisible(scene, p)).map((p) => (
           <PropShape key={p.id} p={p} selected={p.id === selectedId} onDown={(e) => startEntity(e, p.id, 'prop', 'body', p.position)} />
         ))}
 
@@ -210,7 +355,7 @@ export function Plan2D() {
           );
         })()}
 
-        {scene.lights.map((l) => (
+        {scene.lights.filter((l) => isVisible(scene, l)).map((l) => (
           <LightShape
             key={l.id}
             l={l}
@@ -222,7 +367,7 @@ export function Plan2D() {
           />
         ))}
 
-        {scene.cameras.map((c) => (
+        {scene.cameras.filter((c) => isVisible(scene, c)).map((c) => (
           <CameraShape
             key={c.id}
             c={c}
@@ -235,10 +380,25 @@ export function Plan2D() {
             onTarget={(e) => startEntity(e, c.id, 'camera', 'target', c.target)}
           />
         ))}
+        {draft && (
+          <g pointerEvents="none">
+            <rect x={draft[0]} y={draft[1]} width={draft[2]} height={draft[3]} fill={SEL} fillOpacity={0.12} stroke={SEL} strokeWidth={2} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
+            <text x={draft[0] + draft[2] / 2} y={draft[1] + draft[3] / 2} fontSize={font * 1.1} fill={SEL} textAnchor="middle" className="noselect">
+              {draft[2].toFixed(2)} × {draft[3].toFixed(2)} m
+            </text>
+          </g>
+        )}
       </svg>
       <div className="plan-hud">
         <button type="button" onClick={() => setVb(fit())}>Sığdır</button>
-        <span className="muted">Sürükle: taşı · Shift: snap yok · Alt+kamera: hedefle birlikte · Tekerlek: zoom</span>
+        <button type="button" className={tool === 'room' ? 'on' : ''} onClick={() => useStore.getState().setTool(tool === 'room' ? 'select' : 'room')}>
+          {tool === 'room' ? 'Oda çiziliyor… (iptal)' : '▭ Oda çiz'}
+        </button>
+        <span className="muted">
+          {tool === 'room'
+            ? 'Planda sürükleyerek oda çiz · Shift: snap yok'
+            : 'Seçili odayı sürükle: içeriğiyle taşı · Köşeler: boyut · Kütüphaneden sürükle-bırak · Tekerlek: zoom'}
+        </span>
       </div>
     </div>
   );
@@ -257,6 +417,30 @@ function PropShape({ p, selected, onDown }: { p: PropEntity; selected: boolean; 
     onPointerDown: onDown,
     style: { cursor: p.locked ? 'not-allowed' : 'move' },
   };
+  const pr = p.kind === 'preset' && p.preset ? PRESET_MAP[p.preset] : undefined;
+  if (pr) {
+    const sorted = [...pr.parts].sort((a, b) => a.pos[1] + a.size[1] / 2 - (b.pos[1] + b.size[1] / 2));
+    return (
+      <g transform={`translate(${x} ${z}) rotate(${-toDeg(p.rotationY)})`} onPointerDown={onDown} style={common.style}>
+        <rect x={-w / 2} y={-d / 2} width={w} height={d} fill="transparent" stroke={selected ? '#fff' : 'none'} strokeDasharray="3 2" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        {sorted.map((part, i) => {
+          const pw = part.size[0] * w;
+          const pd = part.size[2] * d;
+          const cx = part.pos[0] * w;
+          const cz = part.pos[2] * d;
+          const shade = part.tone === 'dark' ? '#4b5057' : part.tone === 'light' ? '#878c93' : part.tone === 'accent' ? '#7d8f78' : '#646970';
+          const f = selected ? SEL : p.hero && i === sorted.length - 1 ? '#7d8f78' : shade;
+          const round = part.shape !== 'box' && (part.axis ?? 'y') === 'y';
+          return round ? (
+            <ellipse key={i} cx={cx} cy={cz} rx={pw / 2} ry={pd / 2} fill={f} fillOpacity={0.92} stroke="#a3a9b0" strokeWidth={0.75} vectorEffect="non-scaling-stroke" />
+          ) : (
+            <rect key={i} x={cx - pw / 2} y={cz - pd / 2} width={pw} height={pd} fill={f} fillOpacity={0.92} stroke="#a3a9b0" strokeWidth={0.75} vectorEffect="non-scaling-stroke" />
+          );
+        })}
+        <title>{p.name}</title>
+      </g>
+    );
+  }
   return (
     <g transform={`translate(${x} ${z}) rotate(${-toDeg(p.rotationY)})`}>
       {p.kind === 'cylinder' || p.kind === 'person' ? (

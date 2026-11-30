@@ -8,6 +8,7 @@ import { CameraView } from './components/CameraView';
 import { Inspector } from './components/Inspector';
 import { ShotList } from './components/ShotList';
 import { StoryboardModal } from './components/StoryboardModal';
+import { LeftPanel } from './components/LeftPanel';
 import { toRad } from './lib/math';
 
 function useShortcuts() {
@@ -25,9 +26,11 @@ function useShortcuts() {
       else if (k === 'delete' || k === 'backspace') { e.preventDefault(); st.removeSelected(); }
       else if (k === 'g') st.setTransformMode('translate');
       else if (k === 'r') st.setTransformMode('rotate');
+      else if (k === 's') st.setTransformMode('scale');
+      else if (k === 'o') st.setTool(st.tool === 'room' ? 'select' : 'room');
       else if (k === 'q') st.rotateSelected(toRad(15));
       else if (k === 'e') st.rotateSelected(toRad(-15));
-      else if (k === 'escape') { st.select(null); st.selectRoom(null); }
+      else if (k === 'escape') { st.select(null); st.selectRoom(null); st.setTool('select'); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -42,6 +45,7 @@ export default function App() {
     <div className="app">
       <Toolbar />
       <main className="workspace">
+        <LeftPanel />
         <section className="pane" aria-label="2D plan">
           <div className="pane-title">2D Plan · üstten</div>
           <Plan2D />

@@ -95,6 +95,7 @@ export function Toolbar() {
       <div className="group seg">
         <button type="button" className={mode === 'translate' ? 'on' : ''} onClick={() => st.setTransformMode('translate')} title="G">Taşı</button>
         <button type="button" className={mode === 'rotate' ? 'on' : ''} onClick={() => st.setTransformMode('rotate')} title="R">Döndür</button>
+        <button type="button" className={mode === 'scale' ? 'on' : ''} onClick={() => st.setTransformMode('scale')} title="S">Ölçekle</button>
       </div>
 
       <div className="group">
@@ -103,7 +104,7 @@ export function Toolbar() {
         <button type="button" onClick={() => st.addProp('cylinder')}>Silindir</button>
         <button type="button" onClick={() => st.addProp('person')}>Creator</button>
         <button type="button" onClick={() => st.addProp('wall')}>Duvar</button>
-        <button type="button" onClick={st.addRoom}>Oda</button>
+        <button type="button" onClick={() => st.setTool('room')} title="O — planda sürükleyerek çiz">▭ Oda çiz</button>
         <button type="button" onClick={st.addCamera}>+ Kamera</button>
         <button type="button" onClick={() => st.addLight('key')}>+ Key</button>
         <button type="button" onClick={() => st.addLight('practical')}>+ Practical</button>
