@@ -1,7 +1,12 @@
 // src/presets/ugcHouse.test.ts
 import { describe, expect, it } from 'vitest';
 import { house } from '../lib/house';
-import { createUgcHouse, roomsFromSetBible } from './ugcHouse';
+import { PRESET_MAP } from '../lib/library';
+import { containsPoint } from '../lib/house';
+import { createUgcHouse, practicalsFromSetBible, propsFromSetBible, roomsFromSetBible } from './ugcHouse';
+
+const places = [...house.rooms, ...house.house.utilityZones];
+const rectOfCode = (code: string) => places.find((p) => p.code === code)?.rect;
 
 const rectOf = (r: { rect: { x: number; y: number; w: number; h: number } }) =>
   [r.rect.x, r.rect.y, r.rect.w, r.rect.h] as const;
@@ -54,3 +59,47 @@ describe('UGC House preset is generated from ugc-house.json', () => {
     expect(doc.shots.filter((s) => s.size === 'CU').length).toBeGreaterThan(0);
   });
 });
+
+describe('Set Bible props and practicals', () => {
+  it('places every prop and practical inside the room it names', () => {
+    for (const p of [...house.props, ...house.practicals]) {
+      const rect = rectOfCode(p.room);
+      expect(rect, `${p.room} unknown`).toBeDefined();
+      expect(containsPoint(rect!, { x: p.x, y: p.y }), `${p.name ?? ('preset' in p ? p.preset : '')} outside ${p.room}`).toBe(true);
+    }
+  });
+
+  it('uses only known library presets, and gives primitives a size', () => {
+    for (const p of house.props) {
+      if (p.preset) expect(PRESET_MAP[p.preset], p.preset).toBeDefined();
+      else expect(p.kind && p.size, p.name).toBeTruthy();
+    }
+  });
+
+  it('gives every S1 set a hero and a detail subject', () => {
+    for (const r of house.rooms.filter((x) => x.mvpSprint === 'S1')) {
+      const inRoom = house.props.filter((p) => p.room === r.code);
+      expect(inRoom.some((p) => p.hero), `${r.code} hero`).toBe(true);
+      expect(inRoom.some((p) => p.detail), `${r.code} detail`).toBe(true);
+    }
+  });
+
+  it('turns every entry into a studio entity, rotations in radians', () => {
+    const props = propsFromSetBible();
+    expect(props).toHaveLength(house.props.length);
+    const sofa = props.find((p) => p.name === 'Kanepe')!;
+    expect(sofa.rotationY).toBeCloseTo(Math.PI, 9);
+    const lights = practicalsFromSetBible();
+    expect(lights).toHaveLength(house.practicals.length);
+    for (const l of lights) expect(l.kelvin).toBe(house.lightStandard.kelvin.practical);
+  });
+
+  it('builds walls from the Set Bible: open sides and the balcony railing', () => {
+    const rooms = roomsFromSetBible();
+    const bl = rooms.find((r) => r.code === 'BL')!;
+    expect(bl.walls).toEqual({ n: 1.1, s: 0, e: 1.1, w: 1.1 });
+    const fs = rooms.find((r) => r.code === 'FS')!;
+    expect(Object.values(fs.walls).every((h) => h === house.units.wallHeightM)).toBe(true);
+  });
+});
+

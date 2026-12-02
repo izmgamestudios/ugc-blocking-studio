@@ -59,10 +59,10 @@ The physical house the studio plans is described in `data/ugc-house.json` (sourc
 
 | Path | Contents |
 |---|---|
-| `data/ugc-house.json` | 9 sets, 27 camera marks (meters), light standard, palette, continuity matrix, safety lists, sprints |
+| `data/ugc-house.json` | 9 sets + 3 utility zones with wall openings, 27 camera marks, 49 prop placements, 4 practicals (meters), light standard, palette, continuity matrix, safety lists, sprints |
 | `data/types.ts` | TypeScript contract (`UgcHouse`, `Room`, `CameraAngle`, …) |
 | `src/lib/house.ts` | Typed access + lens/FOV helpers, covered by `npm test` (Vitest) |
-| `src/presets/ugcHouse.ts` | The studio's editable scene preset, hand-mirrored from the Set Bible floor plan |
+| `src/presets/ugcHouse.ts` | Builds the studio scene entirely from `ugc-house.json`: rooms + wall openings, 49 props, practical lamps, S1 camera marks and shots |
 
 - **Angle system:** `A` wide / 150 cm / 24 mm · `B` medium / 120 cm / 35 mm · `C` detail or overhead / 50 mm
 - **Light:** key/fill 4300K, practicals 2700K, camera WB manual 4300K, 9:16, 4K/30 fps
