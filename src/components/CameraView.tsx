@@ -11,6 +11,7 @@ import { aspectCss, aspectRatio, vFovDeg } from '../lib/lens';
 import { captureApi, captureFrame } from '../lib/capture';
 import { cameraRollRad } from '../lib/moves';
 import { MediaOverlay } from '../media/MediaOverlay';
+import { trackedPoses, useTracking } from '../motion/tracking';
 import { currentView } from '../lib/view';
 import { downloadBlob, slug } from '../lib/api';
 import { hasKeys, shortTitle } from '../lib/shots';
@@ -23,7 +24,7 @@ function ViewCam() {
     const c = ref.current;
     if (!c) return;
     const st = useStore.getState();
-    const v = currentView(st.scene, st.activeShotId, st.selectedId, st.playhead, st.follow);
+    const v = currentView(st.scene, st.activeShotId, st.selectedId, st.playhead, st.follow, trackedPoses(useTracking.getState().tracks));
     if (!v) return;
     c.position.set(...v.pose.position);
     c.lookAt(...v.pose.target);
@@ -72,7 +73,8 @@ export function CameraView() {
     else useStore.getState().notify('PNG için önce bir kamera ekle.');
   }, [pngSignal]);
 
-  const v = currentView(scene, activeShotId, selectedId, playhead, follow);
+  const tracks = useTracking((s) => s.tracks);
+  const v = currentView(scene, activeShotId, selectedId, playhead, follow, trackedPoses(tracks));
   pngRef.current = null;
   if (!v) {
     return (

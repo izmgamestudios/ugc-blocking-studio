@@ -4,6 +4,7 @@ import { createUgcHouse, emptyScene, useStore } from '../store';
 import { useUi } from '../ui';
 import { downloadBlob, listScenes, loadScene, saveScene, slug, type SceneMeta } from './api';
 import { isSceneDoc } from './scene';
+import { CMRTDZ_EXT, decodeCmrtdz, encodeCmrtdz, makeCmrtdz } from './cmrtdz';
 
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 
@@ -81,5 +82,39 @@ export async function openRemote(id: string) {
     useStore.getState().setScene(await loadScene(id));
   } catch {
     useStore.getState().notify('Sahne açılamadı.');
+  }
+}
+
+/** Scene + its motion logs as a .cmrtdz package (gzip JSON). */
+export async function exportCmrtdz() {
+  const st = useStore.getState();
+  const blob = await encodeCmrtdz(makeCmrtdz(st.scene, st.scene.motionLogs ?? []));
+  downloadBlob(blob, `${slug(st.scene.name)}${CMRTDZ_EXT}`);
+  const n = st.scene.motionLogs?.length ?? 0;
+  st.notify(`${CMRTDZ_EXT} indirildi: sahne + ${n} hareket logu (${Math.max(1, Math.round(blob.size / 1024))} KB).`);
+}
+
+export function pickCmrtdzFile() {
+  document.getElementById('cmrtdz-import-input')?.click();
+}
+
+/** A package with a scene replaces the current scene (after confirm); a logs-only package is merged in. */
+export async function importCmrtdz(f: File | undefined) {
+  if (!f) return;
+  const st = useStore.getState();
+  try {
+    const pkg = await decodeCmrtdz(f);
+    if (pkg.scene) {
+      if (!confirm(`“${pkg.scene.name}” sahnesi ${pkg.motionLogs.length} hareket loguyla açılsın mı? Kaydedilmemiş değişiklikler gider.`)) return;
+      const seen = new Set((pkg.scene.motionLogs ?? []).map((l) => l.id));
+      const logs = [...(pkg.scene.motionLogs ?? []), ...pkg.motionLogs.filter((l) => !seen.has(l.id))];
+      st.setScene({ ...pkg.scene, motionLogs: logs });
+      st.notify(`Açıldı: ${pkg.scene.name} · ${logs.length} hareket logu`);
+    } else {
+      const n = st.importMotionLogs(pkg.motionLogs);
+      st.notify(n ? `${n} hareket logu eklendi.` : 'Yeni hareket logu yok (hepsi zaten sahnede).');
+    }
+  } catch (e) {
+    st.notify(e instanceof Error ? e.message : 'Geçersiz .cmrtdz dosyası.');
   }
 }

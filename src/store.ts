@@ -13,6 +13,7 @@ import type {
   Shot,
   ShotSize,
   Vec3,
+  MotionLog,
 } from './types';
 import { uid } from './lib/math';
 import { createUgcHouse, emptyScene } from './presets/ugcHouse';
@@ -25,6 +26,7 @@ import { lib } from './presets/ugcHouse';
 import type { FollowMode } from './lib/view';
 import { buildTemplate, TEMPLATE_MAP, techniqueShot } from './lib/templates';
 import { TECHNIQUE_MAP } from './lib/techniques';
+import { bakeLog, logDuration } from './motion/log';
 import { bakeKeys, evalShot, mergeShots, shotAt, shotStart, sortKeys, splitShot, totalDuration } from './lib/shots';
 
 export type TransformMode = 'translate' | 'rotate' | 'scale';
@@ -109,6 +111,13 @@ export interface Store {
   applyTechnique: (techniqueId: string, cameraId?: string) => void;
   /** New camera + shot sequence in a room from a UGC template. */
   applyTemplate: (templateId: string, roomId?: string) => void;
+  /** Saves a recorded phone move into the scene (persists with the scene). */
+  addMotionLog: (log: MotionLog) => void;
+  removeMotionLog: (id: string) => void;
+  /** Appends a keyframed shot built from a motion log to the timeline. */
+  shotFromLog: (id: string) => void;
+  /** Merges logs from a .cmrtdz file; logs whose camera is missing bind to the selected or first camera. */
+  importMotionLogs: (logs: MotionLog[]) => number;
   removeShot: (id: string) => void;
   moveShot: (id: string, dir: -1 | 1) => void;
 
@@ -502,6 +511,46 @@ export const useStore = create<Store>((set, get) => {
       mutate((d) => ({ ...d, cameras: [...d.cameras, camera], shots: [...d.shots, ...shots] }));
       set({ activeShotId: shots[0].id, selectedId: camera.id, playhead: start });
       get().notify(`${template.name}: ${shots.length} shot · ${room.name}`);
+    },
+    addMotionLog: (log) => mutate((d) => ({ ...d, motionLogs: [...(d.motionLogs ?? []), log] })),
+    removeMotionLog: (id) => mutate((d) => ({ ...d, motionLogs: (d.motionLogs ?? []).filter((l) => l.id !== id) })),
+    shotFromLog: (id) => {
+      const { scene } = get();
+      const log = scene.motionLogs?.find((l) => l.id === id);
+      const cam = log && scene.cameras.find((c) => c.id === log.cameraId);
+      if (!log || !cam) {
+        get().notify('Logun kamerası sahnede yok.');
+        return;
+      }
+      const keyframes = bakeLog(log);
+      if (keyframes.length < 1) return;
+      const duration = Math.max(0.5, Math.round(logDuration(log) * 100) / 100);
+      const shot: Shot = {
+        id: uid('shot'),
+        cameraId: cam.id,
+        title: `${cam.name} · ${log.name}`,
+        size: suggestSize(log.focalMm),
+        move: 'static',
+        amount: 0,
+        duration,
+        notes: `Gerçek kamera hareketi (${log.source === 'xr' ? 'WebXR 6DoF' : 'jiroskop'}, ${log.device}, ${log.samples.length} örnek).`,
+        keyframes,
+      };
+      const start = totalDuration(scene.shots);
+      mutate((d) => ({ ...d, shots: [...d.shots, shot] }));
+      set({ activeShotId: shot.id, playhead: start, selectedId: cam.id });
+      get().notify(`Shot eklendi: ${shot.title} (${duration} sn, ${keyframes.length} keyframe)`);
+    },
+    importMotionLogs: (logs) => {
+      const { scene, selectedId } = get();
+      const fallback = scene.cameras.find((c) => c.id === selectedId)?.id ?? scene.cameras[0]?.id;
+      if (!fallback) return 0;
+      const have = new Set((scene.motionLogs ?? []).map((l) => l.id));
+      const add = logs
+        .filter((l) => !have.has(l.id))
+        .map((l) => (scene.cameras.some((c) => c.id === l.cameraId) ? l : { ...l, cameraId: fallback }));
+      if (add.length) mutate((d) => ({ ...d, motionLogs: [...(d.motionLogs ?? []), ...add] }));
+      return add.length;
     },
     removeShot: (id) => {
       mutate((d) => ({ ...d, shots: d.shots.filter((s) => s.id !== id) }));

@@ -4,6 +4,7 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '../store';
 import { currentView } from '../lib/view';
+import { trackedPoses, useTracking } from '../motion/tracking';
 import { getStream, useMedia } from './store';
 import { drawLayer, makeScratch } from './compositor';
 import { isLive, layerTimeAt, needsSeek } from './sync';
@@ -98,7 +99,7 @@ export function MediaOverlay() {
       const { layers } = useMedia.getState();
       prune(layers);
       const st = useStore.getState();
-      const view = currentView(st.scene, st.activeShotId, st.selectedId, st.playhead, st.follow);
+      const view = currentView(st.scene, st.activeShotId, st.selectedId, st.playhead, st.follow, trackedPoses(useTracking.getState().tracks));
       const camId = view?.cam.id;
       syncVideos(layers, st.playhead, !!st.playing, camId);
       const dpr = Math.min(2, window.devicePixelRatio || 1);

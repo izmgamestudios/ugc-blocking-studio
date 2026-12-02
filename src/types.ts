@@ -141,6 +141,33 @@ export interface Layer {
   builtin?: boolean;
 }
 
+/** One phone pose sample: raw device data plus the camera pose it produced. */
+export interface MotionSample {
+  /** Seconds since the log started. */
+  t: number;
+  /** Device quaternion [x, y, z, w] in the log's source frame. */
+  q: [number, number, number, number];
+  /** Device position in metres ('xr' source only). */
+  p?: Vec3;
+  position: Vec3;
+  target: Vec3;
+  rollDeg: number;
+}
+
+/** A recorded real-camera move from a phone (gyroscope or WebXR), bound to a scene camera. */
+export interface MotionLog {
+  id: string;
+  name: string;
+  cameraId: string;
+  /** 'earth' = DeviceOrientation (rotation only), 'xr' = WebXR 6DoF. */
+  source: 'earth' | 'xr';
+  device: string;
+  /** ISO time the recording started. */
+  recordedAt: string;
+  focalMm: number;
+  samples: MotionSample[];
+}
+
 export interface SceneDoc {
   id: string;
   name: string;
@@ -154,4 +181,6 @@ export interface SceneDoc {
   layers?: Layer[];
   settings: SceneSettings;
   updatedAt: string;
+  /** Phone camera moves recorded for this scene (optional for older files). */
+  motionLogs?: MotionLog[];
 }

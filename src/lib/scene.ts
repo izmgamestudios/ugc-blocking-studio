@@ -1,5 +1,6 @@
 // src/lib/scene.ts
 import type { Entity, Room, SceneDoc, Vec3 } from '../types';
+import { isMotionLog } from '../motion/log';
 
 export function findEntity(doc: SceneDoc, id: string | null): Entity | undefined {
   if (!id) return undefined;
@@ -56,5 +57,6 @@ export function isSceneDoc(x: unknown): x is SceneDoc {
   const s = d.settings as Record<string, unknown> | undefined;
   if (!s || !isNum(s.houseKelvin) || !isNum(s.practicalKelvin) || !isNum(s.wallHeight) || !isNum(s.snap)) return false;
   const okPos = (arr: unknown[]) => arr.every((e) => !!e && typeof e === 'object' && isVec3((e as { position?: unknown }).position));
+  if (d.motionLogs !== undefined && !(Array.isArray(d.motionLogs) && d.motionLogs.every(isMotionLog))) return false;
   return okPos(d.props as unknown[]) && okPos(d.cameras as unknown[]) && okPos(d.lights as unknown[]);
 }

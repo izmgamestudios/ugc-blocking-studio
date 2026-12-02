@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import { useUi, WORKSPACES } from '../ui';
 import { apiAvailable, type SceneMeta } from '../lib/api';
 import { COMMANDS, isEnabled, MENUS, type Command, type MenuId } from '../lib/commands';
-import { importFile, openRemote, remoteScenes } from '../lib/fileActions';
+import { importCmrtdz, importFile, openRemote, remoteScenes } from '../lib/fileActions';
 import { formatShortcut } from '../lib/shortcuts';
 
 export function MenuBar() {
@@ -148,6 +148,16 @@ export function MenuBar() {
         aria-label="Sahne adı"
         maxLength={80}
         onChange={(e) => useStore.getState().rename(e.target.value)}
+      />
+      <input
+        id="cmrtdz-import-input"
+        type="file"
+        accept=".cmrtdz,application/x-cmrtdz,application/gzip"
+        hidden
+        onChange={(e) => {
+          void importCmrtdz(e.target.files?.[0]);
+          e.target.value = '';
+        }}
       />
       <input
         id="scene-import-input"

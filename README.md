@@ -35,6 +35,8 @@ Low-poly **greybox previz** for UGC / short-form shoots. Place props, cameras an
 | **Templates** | Çekim → Şablon: Hook → Demo → CTA, Ürün reveal, Zoom In'e Kesme, Set turu, Rutin montajı — a new camera plus a shot sequence in any set. |
 | **Media layers** | Sidebar → Medya (`M`): video/image files, webcam and phones (QR) as layers over the camera view. Stack video over video, opacity / position / scale / mirror, bind a layer to a scene camera, rectangle or ellipse masks (feather, invert), green screen (chroma key with spill suppression) and AI background removal. Clips follow the timeline (seek while scrubbing, drift-corrected playback); media tracks show under the shots. Composite recording (3D + layers + audio) to WebM; any live layer can be recorded into a clip at the playhead. Media is session-only, never written to the scene JSON. |
 | **Phone camera (QR)** | Ekle → Telefon kamerası: scan the QR, pick front/back and the scene camera (e.g. `MT-B`) on the phone, press Yayınla; the phone's ● records into the studio timeline. |
+| **Phone motion → scene camera** | On the phone page pick the scene camera and press **Jiroskop** (rotation, every phone) or **AR 6DoF** (position + rotation, Android ARCore via WebXR): the bound camera pans / tilts / rolls (and moves, in AR) with the phone in 2D, 3D and the camera view. ⟲ Sıfırla recalibrates; ● Kaydet records a **motion log** into the scene; Medya → Hareket logları turns a log into a keyframed shot. |
+| **`.cmrtdz`** | Dosya → Dışa aktar / İçe aktar (`Ctrl+Shift+E` / `Ctrl+Shift+O`): gzip JSON package with the scene and its motion logs. Spec: [`docs/CMRTDZ.md`](docs/CMRTDZ.md). |
 | **Tutorial** | 11-step guided tour, opens on first visit; Yardım → Adım adım eğitim. |
 
 Key shortcuts: `G`/`R`/`S` move/rotate/scale · `X` delete · `Shift+D` duplicate · `Alt+A` deselect · `O` draw room · `Q`/`E` ±15° · `Space` play · `←`/`→` frame · `↑`/`↓` shot · `B` split · `K`/`I` keyframe · `Ctrl+J` merge · `Numpad7`/`Numpad3` plan/3D · `Home` fit · `Alt+Z` cutaway · `F12` PNG · `Ctrl+F12` MP4 · `Shift+F12` storyboard · `Ctrl+Z` / `Ctrl+Shift+Z`. Full list: `F1` (generated from `src/lib/commands.ts`).
@@ -79,6 +81,8 @@ The physical house the studio plans is described in `data/ugc-house.json` (sourc
 | [`qrcode`](https://www.npmjs.com/package/qrcode) 1.5.4 | MIT | QR for the phone link. |
 
 Green screen and masks are our own canvas code (`src/media/sync.ts`, `src/media/compositor.ts`).
+
+**Camera tracking — why no OpenCV.js / tracking.js / AR.js / MindAR.** Optical flow (OpenCV.js, ~8–10 MB) only yields 2D pixel shift, not metric xyz, and confuses pan with sideways moves; tracking.js is unmaintained since 2016; AR.js and MindAR track only while a printed marker / target image is in view. The phone's own sensors are more accurate and free: the gyroscope (`DeviceOrientation`, every phone) for pan/tilt/roll, and WebXR `immersive-ar` (ARCore) for 6DoF position in metres. Double-integrating the accelerometer for position drifts by metres within seconds, so it is not used. Math: `src/motion/orientation.ts`.
 
 **Signaling server.** By default the free public PeerJS server is used. To self-host (recommended for production), run [`peer`](https://www.npmjs.com/package/peer) and build with:
 

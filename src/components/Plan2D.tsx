@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUi } from '../ui';
 import { posedCameras } from '../lib/view';
+import { trackedPoses, useTracking } from '../motion/tracking';
 import { useStore } from '../store';
 import type { CameraEntity, LightEntity, PropEntity, Vec3 } from '../types';
 import { roundTo, toDeg } from '../lib/math';
@@ -38,7 +39,8 @@ export function Plan2D() {
   const playhead = useStore((s) => s.playhead);
   const follow = useStore((s) => s.follow);
   const playing = useStore((s) => !!s.playing);
-  const drawnCameras = posedCameras(scene, playhead, playing || follow === 'shot');
+  const tracks = useTracking((s) => s.tracks);
+  const drawnCameras = posedCameras(scene, playhead, playing || follow === 'shot', trackedPoses(tracks));
   const [draft, setDraft] = useState<[number, number, number, number] | null>(null);
   const roomsLayer = layerState(scene, ROOMS_LAYER);
   const svgRef = useRef<SVGSVGElement>(null);
