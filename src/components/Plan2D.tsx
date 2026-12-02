@@ -2,6 +2,7 @@
 // Top-down 2D editor (x → right, z → down). Drag props / cameras / lights / aim targets; wheel zoom, drag to pan.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUi } from '../ui';
+import { posedCameras } from '../lib/view';
 import { useStore } from '../store';
 import type { CameraEntity, LightEntity, PropEntity, Vec3 } from '../types';
 import { roundTo, toDeg } from '../lib/math';
@@ -34,6 +35,10 @@ export function Plan2D() {
   const selectedRoomId = useStore((s) => s.selectedRoomId);
   const activeShotId = useStore((s) => s.activeShotId);
   const tool = useStore((s) => s.tool);
+  const playhead = useStore((s) => s.playhead);
+  const follow = useStore((s) => s.follow);
+  const playing = useStore((s) => !!s.playing);
+  const drawnCameras = posedCameras(scene, playhead, playing || follow === 'shot');
   const [draft, setDraft] = useState<[number, number, number, number] | null>(null);
   const roomsLayer = layerState(scene, ROOMS_LAYER);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -76,6 +81,16 @@ export function Plan2D() {
     if (!svg || !m) return [0, 0];
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     return [p.x, p.y];
+  };
+
+  /** Editing a camera edits the camera object: leave Shot follow so the drawn pose is the edited one. */
+  const startCameraDrag = (e: React.PointerEvent, id: string, part: 'body' | 'target') => {
+    const st = useStore.getState();
+    const cam = st.scene.cameras.find((c) => c.id === id);
+    if (!cam) return;
+    if (st.playing) st.stop();
+    if (st.follow === 'shot') st.setFollow('camera');
+    startEntity(e, id, 'camera', part, part === 'body' ? cam.position : cam.target);
   };
 
   const startEntity = (e: React.PointerEvent, id: string, etype: 'prop' | 'camera' | 'light', part: Part, at: Vec3) => {
@@ -394,7 +409,7 @@ export function Plan2D() {
           />
         ))}
 
-        {scene.cameras.filter((c) => isVisible(scene, c)).map((c) => (
+        {drawnCameras.filter((c) => isVisible(scene, c)).map((c) => (
           <CameraShape
             key={c.id}
             c={c}
@@ -403,8 +418,8 @@ export function Plan2D() {
             numbers={shotNumbers.get(c.id)}
             selected={c.id === selectedId}
             active={activeShot?.cameraId === c.id}
-            onBody={(e) => startEntity(e, c.id, 'camera', 'body', c.position)}
-            onTarget={(e) => startEntity(e, c.id, 'camera', 'target', c.target)}
+            onBody={(e) => startCameraDrag(e, c.id, 'body')}
+            onTarget={(e) => startCameraDrag(e, c.id, 'target')}
           />
         ))}
         {draft && (

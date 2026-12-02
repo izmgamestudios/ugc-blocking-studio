@@ -33,7 +33,9 @@ Low-poly **greybox previz** for UGC / short-form shoots. Place props, cameras an
 | **Status bar** | Context key hints, selection, scene stats. |
 | **Technique library** | `L`: 48 camera techniques from Vineyard's *Sinemada Çekim Teknikleri* with page references; 27 of them build a keyframed shot on the selected camera in one click. |
 | **Templates** | Çekim → Şablon: Hook → Demo → CTA, Ürün reveal, Zoom In'e Kesme, Set turu, Rutin montajı — a new camera plus a shot sequence in any set. |
-| **Tutorial** | 10-step guided tour, opens on first visit; Yardım → Adım adım eğitim. |
+| **Media layers** | Sidebar → Medya (`M`): video/image files, webcam and phones (QR) as layers over the camera view. Stack video over video, opacity / position / scale / mirror, bind a layer to a scene camera, rectangle or ellipse masks (feather, invert), green screen (chroma key with spill suppression) and AI background removal. Clips follow the timeline (seek while scrubbing, drift-corrected playback); media tracks show under the shots. Composite recording (3D + layers + audio) to WebM; any live layer can be recorded into a clip at the playhead. Media is session-only, never written to the scene JSON. |
+| **Phone camera (QR)** | Ekle → Telefon kamerası: scan the QR, pick front/back and the scene camera (e.g. `MT-B`) on the phone, press Yayınla; the phone's ● records into the studio timeline. |
+| **Tutorial** | 11-step guided tour, opens on first visit; Yardım → Adım adım eğitim. |
 
 Key shortcuts: `G`/`R`/`S` move/rotate/scale · `X` delete · `Shift+D` duplicate · `Alt+A` deselect · `O` draw room · `Q`/`E` ±15° · `Space` play · `←`/`→` frame · `↑`/`↓` shot · `B` split · `K`/`I` keyframe · `Ctrl+J` merge · `Numpad7`/`Numpad3` plan/3D · `Home` fit · `Alt+Z` cutaway · `F12` PNG · `Ctrl+F12` MP4 · `Shift+F12` storyboard · `Ctrl+Z` / `Ctrl+Shift+Z`. Full list: `F1` (generated from `src/lib/commands.ts`).
 
@@ -67,6 +69,24 @@ The physical house the studio plans is described in `data/ugc-house.json` (sourc
 - **Angle system:** `A` wide / 150 cm / 24 mm · `B` medium / 120 cm / 35 mm · `C` detail or overhead / 50 mm
 - **Light:** key/fill 4300K, practicals 2700K, camera WB manual 4300K, 9:16, 4K/30 fps
 - `floorMark` positions are approximate (±0.3 m) until confirmed against real measurements (sprint S0).
+
+## Media libraries (all free, open source)
+
+| Library | License | Used for |
+|---|---|---|
+| [`@mediapipe/tasks-vision`](https://www.npmjs.com/package/@mediapipe/tasks-vision) 1.2.3 + Selfie Segmenter model | Apache-2.0 | In-browser background removal (`src/media/segmenter.ts`). WASM is self-hosted by a Vite plugin (`dist/mediapipe/`, loaded only when used); model in `public/models/`. |
+| [`peerjs`](https://www.npmjs.com/package/peerjs) 1.5.5 | MIT | Phone ↔ studio WebRTC (`src/media/phone.ts`). Video goes peer-to-peer, encrypted; the PeerJS server only does signaling. |
+| [`qrcode`](https://www.npmjs.com/package/qrcode) 1.5.4 | MIT | QR for the phone link. |
+
+Green screen and masks are our own canvas code (`src/media/sync.ts`, `src/media/compositor.ts`).
+
+**Signaling server.** By default the free public PeerJS server is used. To self-host (recommended for production), run [`peer`](https://www.npmjs.com/package/peer) and build with:
+
+```bash
+VITE_PEER_HOST=peer.example.org VITE_PEER_PORT=443 VITE_PEER_PATH=/ VITE_PEER_SECURE=true npm run build
+```
+
+Phones need HTTPS for camera access (GitHub Pages is HTTPS). Without a TURN server, phone and studio should be on the same network.
 
 ## Sources
 

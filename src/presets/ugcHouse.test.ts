@@ -53,6 +53,17 @@ describe('UGC House preset is generated from ugc-house.json', () => {
     for (const l of doc.lights.filter((x) => x.role !== 'practical')) expect(l.kelvin).toBe(house.lightStandard.kelvin.key);
   });
 
+  it('the all-sets preset aims every camera inside its own room', () => {
+    const doc = createUgcHouse(['S1', 'S2', 'S3']);
+    expect(doc.cameras).toHaveLength(27);
+    expect(doc.shots).toHaveLength(27);
+    for (const c of doc.cameras) {
+      const room = doc.rooms.find((r) => r.id === c.roomId)!;
+      const [x, z, w, d] = room.rect;
+      expect(c.position[0] >= x - 1e-6 && c.position[0] <= x + w + 1e-6 && c.position[2] >= z - 1e-6 && c.position[2] <= z + d + 1e-6, c.name).toBe(true);
+    }
+  });
+
   it('opens more sets when more sprints are passed', () => {
     const doc = createUgcHouse(['S1', 'S2', 'S3']);
     expect(doc.cameras).toHaveLength(27);

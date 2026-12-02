@@ -28,6 +28,10 @@ interface UiState {
   libraryTab: LibraryTab | null;
   /** Tutorial step index (null = closed). */
   tutorialStep: number | null;
+  /** Phone camera QR dialog. */
+  phoneOpen: boolean;
+  /** Sidebar lower half: object properties or media layers. */
+  sideTab: 'props' | 'media';
   /** Server API reachable (null = not checked yet). */
   online: boolean | null;
   /** Increment-only signals for actions owned by a component (plan fit, PNG capture). */
@@ -46,6 +50,8 @@ interface UiState {
   setOnline: (v: boolean) => void;
   openLibrary: (tab?: LibraryTab | null) => void;
   setTutorialStep: (step: number | null) => void;
+  setPhoneOpen: (v: boolean) => void;
+  setSideTab: (t: 'props' | 'media') => void;
   fitPlan: () => void;
   capturePng: () => void;
 }
@@ -96,6 +102,8 @@ export const useUi = create<UiState>((set, get) => ({
   addMenuAt: null,
   libraryTab: null,
   tutorialStep: null,
+  phoneOpen: false,
+  sideTab: 'props',
   online: null,
   fitPlanSignal: 0,
   pngSignal: 0,
@@ -128,6 +136,8 @@ export const useUi = create<UiState>((set, get) => ({
       }
     }
   },
+  setPhoneOpen: (phoneOpen) => set({ phoneOpen, sideTab: phoneOpen ? 'media' : get().sideTab, sidebar: phoneOpen ? true : get().sidebar }),
+  setSideTab: (sideTab) => set({ sideTab, sidebar: true }),
   fitPlan: () => set({ fitPlanSignal: get().fitPlanSignal + 1 }),
   capturePng: () => set({ pngSignal: get().pngSignal + 1 }),
 }));

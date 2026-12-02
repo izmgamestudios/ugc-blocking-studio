@@ -17,7 +17,12 @@ export function newScene() {
 }
 
 export function loadPreset() {
-  if (confirm('UGC House preset yüklensin mi? Kaydedilmemiş değişiklikler gider.')) useStore.getState().setScene(createUgcHouse());
+  if (confirm('UGC House preset (S1: 3 set) yüklensin mi? Kaydedilmemiş değişiklikler gider.')) useStore.getState().setScene(createUgcHouse());
+}
+
+/** Every Set Bible set (S1–S3) with its A/B/C cameras and shots: 9 sets, 27 cameras. */
+export function loadPresetAll() {
+  if (confirm('UGC House (9 set, 27 kamera) yüklensin mi? Kaydedilmemiş değişiklikler gider.')) useStore.getState().setScene(createUgcHouse(['S1', 'S2', 'S3']));
 }
 
 export async function save() {
