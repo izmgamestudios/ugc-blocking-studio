@@ -258,6 +258,8 @@ export const COMMANDS: Command[] = [
     hint: 'version beta teknodoz',
     run: () => st().notify(`UGC Blocking Studio ${APP_VERSION} · Teknodoz · Beta (${EARLY_ACCESS})`),
   },
+  { id: 'help.feedback', label: 'Geri bildirim gönder (beta)', menu: 'help', hint: 'feedback hata öneri bug', run: () => ui().openFeedback() },
+  { id: 'help.devtest', label: 'Cihaz testi (beta)', menu: 'help', hint: 'qa test cihaz telefon tanı diagnostics', run: () => ui().setDevTestOpen(true) },
   { id: 'help.tutorial', label: 'Adım adım eğitim', menu: 'help', hint: 'tutorial başlangıç rehber', run: () => ui().setTutorialStep(0) },
 ];
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Beta QA
+- Device test (`#test`, Yardım → Cihaz testi): 14 capability checks with plain-language results and a shareable report. Real-device checklist in `docs/QA-BETA.md`.
+- iOS/Android fixes: landscape gyroscope on iOS < 16.4, `100dvh` fallback, recording format the browser can play (MP4 on Safari), clear messages when recording is unsupported, audio resumed on iOS.
+
+### Beta feedback
+- In-app feedback (Yardım → Geri bildirim, ☰, `#feedback`): type, message, optional device report, camera snapshot and e-mail with consent; insert-only Supabase table with RLS and a spam brake; offline fallback when not configured. Setup: `docs/FEEDBACK.md`.
+
 ## 1.0.0-beta.1 — Erken erişim (Beta)
 
 First public early-access release of **UGC Blocking Studio** by **Teknodoz**.

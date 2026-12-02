@@ -38,5 +38,16 @@ describe('signaling server config', () => {
     });
     expect(peerOptions({ VITE_PEER_HOST: '127.0.0.1', VITE_PEER_PORT: '9000', VITE_PEER_SECURE: 'false' }).secure).toBe(false);
   });
+
+  it('treats empty CI variables as unset', () => {
+    expect(peerOptions({ VITE_PEER_HOST: '', VITE_PEER_PORT: '' })).toEqual({ debug: 0 });
+    expect(peerOptions({ VITE_PEER_HOST: 'peer.example.org', VITE_PEER_PORT: '', VITE_PEER_PATH: '', VITE_PEER_SECURE: '' })).toEqual({
+      debug: 0,
+      host: 'peer.example.org',
+      port: 443,
+      path: '/',
+      secure: true,
+    });
+  });
 });
 

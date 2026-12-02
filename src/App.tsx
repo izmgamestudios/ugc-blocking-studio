@@ -22,6 +22,8 @@ import { MobileShell } from './components/MobileShell';
 import { useIsMobile } from './components/useIsMobile';
 import { MediaPanel } from './media/MediaPanel';
 import { PhoneModal } from './media/PhoneModal';
+import { DeviceTest } from './diagnostics/DeviceTest';
+import { FeedbackForm } from './feedback/FeedbackForm';
 import { Tutorial } from './components/Tutorial';
 import { tutorialPending, useUi, type PaneId } from './ui';
 import { COMMANDS, runCommand } from './lib/commands';
@@ -35,7 +37,7 @@ function useShortcuts() {
     const onKey = (e: KeyboardEvent) => {
       const st = useStore.getState();
       const ui = useUi.getState();
-      if (st.storyboardOpen || st.exportOpen || ui.searchOpen || ui.helpOpen || ui.addMenuAt || ui.libraryTab || ui.phoneOpen) return;
+      if (st.storyboardOpen || st.exportOpen || ui.searchOpen || ui.helpOpen || ui.addMenuAt || ui.libraryTab || ui.phoneOpen || ui.devTestOpen || ui.feedback) return;
       if (e.repeat && !e.key.startsWith('Arrow')) return;
       const typing = isTypingTarget(e.target);
       if (typing && e.key === 'Escape') {
@@ -99,7 +101,7 @@ export default function App() {
   const exportOpen = useStore((s) => s.exportOpen);
   const storyboardOpen = useStore((s) => s.storyboardOpen);
   const toast = useStore((s) => s.toast);
-  const { workspace, toolShelf, sidebar, library, searchOpen, helpOpen, addMenuAt, libraryTab, phoneOpen, sideTab } = useUi();
+  const { workspace, toolShelf, sidebar, library, searchOpen, helpOpen, addMenuAt, libraryTab, phoneOpen, sideTab, devTestOpen, feedback } = useUi();
   const mobile = useIsMobile();
   useEffect(() => {
     if (tutorialPending()) useUi.getState().setTutorialStep(0);
@@ -162,6 +164,24 @@ export default function App() {
       {addMenuAt && <AddMenu />}
       {libraryTab && <TechniqueLibrary />}
       {phoneOpen && <PhoneModal />}
+      {feedback && (
+        <div className="modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && useUi.getState().closeFeedback()}>
+          <div className="modal small-modal" role="dialog" aria-modal="true" aria-label="Geri bildirim">
+            <div className="modal-body">
+              <FeedbackForm page="studio" deviceReport={feedback.report} onClose={() => useUi.getState().closeFeedback()} />
+            </div>
+          </div>
+        </div>
+      )}
+      {devTestOpen && (
+        <div className="modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && useUi.getState().setDevTestOpen(false)}>
+          <div className="modal small-modal devtest-modal" role="dialog" aria-modal="true" aria-label="Cihaz testi">
+            <div className="modal-body">
+              <DeviceTest onClose={() => useUi.getState().setDevTestOpen(false)} onSendFeedback={(r) => useUi.getState().openFeedback(r)} />
+            </div>
+          </div>
+        </div>
+      )}
       <Tutorial />
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>

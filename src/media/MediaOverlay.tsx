@@ -129,8 +129,25 @@ let recRaf = 0;
 let audioCtx: AudioContext | null = null;
 const elementSources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
 
-const pickMime = () =>
-  ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) ?? '';
+/**
+ * A recording format this browser can both write and play back. Safari may claim WebM recording
+ * but plays MP4 far more reliably, so formats the <video> element can't play are skipped.
+ */
+export function pickMime(
+  canRecord: (m: string) => boolean = (m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m),
+  canPlay: (container: string) => boolean = (c) => typeof document !== 'undefined' && document.createElement('video').canPlayType(c) !== '',
+): string {
+  const order = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4;codecs=avc1,mp4a', 'video/mp4'];
+  // Playback is judged on the container (video/webm, video/mp4); recording on the full codec string.
+  return order.find((m) => canRecord(m) && canPlay(m.split(';')[0])) ?? order.find(canRecord) ?? '';
+}
+
+/** Why recording can't run here, or null. */
+export function recordingUnsupported(): string | null {
+  if (typeof MediaRecorder === 'undefined') return 'Bu tarayıcı video kaydını desteklemiyor (MediaRecorder yok). Güncel Chrome, Edge ya da Safari 14.3+ kullan.';
+  if (typeof HTMLCanvasElement !== 'undefined' && !('captureStream' in HTMLCanvasElement.prototype)) return 'Bu tarayıcı kanvas kaydını desteklemiyor (captureStream yok).';
+  return null;
+}
 
 /**
  * Records what the camera view shows (3D frame + media overlay) plus the audio of unmuted layers.
@@ -140,6 +157,8 @@ export function startCompositeRecording(frame: HTMLElement, height = 1920): Prom
   const gl = frame.querySelector<HTMLCanvasElement>('canvas:not(.media-overlay)');
   const overlay = frame.querySelector<HTMLCanvasElement>('canvas.media-overlay');
   if (!gl) return Promise.reject(new Error('Kamera görünümü bulunamadı.'));
+  const unsupported = recordingUnsupported();
+  if (unsupported) return Promise.reject(new Error(unsupported));
   const ar = gl.clientWidth / Math.max(1, gl.clientHeight);
   const out = document.createElement('canvas');
   out.height = height;
@@ -157,6 +176,8 @@ export function startCompositeRecording(frame: HTMLElement, height = 1920): Prom
   const stream = out.captureStream(30);
   try {
     audioCtx ??= new AudioContext();
+    // iOS starts audio contexts suspended; this runs inside the user's tap, so it may resume.
+    if (audioCtx.state === 'suspended') void audioCtx.resume();
     const dest = audioCtx.createMediaStreamDestination();
     let any = false;
     for (const l of useMedia.getState().layers) {
@@ -218,6 +239,11 @@ export function toggleClipRecording(l: MediaLayer, playhead: number) {
   }
   const stream = getStream(l.streamId);
   if (!stream) return;
+  const unsupported = recordingUnsupported();
+  if (unsupported) {
+    useStore.getState().notify(unsupported);
+    return;
+  }
   const mime = pickMime();
   const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
   const chunks: Blob[] = [];

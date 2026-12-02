@@ -27,7 +27,17 @@ jobs:
       - run: npm ci
       - run: npm test
       # GitHub Pages serves the app under /<repo>/.
+      # Optional repository variables (Settings → Secrets and variables → Actions → Variables):
+      # the Supabase anon key is public by design (RLS allows insert only); VITE_PEER_* point the
+      # phone link at a self-hosted signaling server. Empty values keep the built-in fallbacks.
       - run: npm run build -- --base=/${{ github.event.repository.name }}/
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_PEER_HOST: ${{ vars.VITE_PEER_HOST }}
+          VITE_PEER_PORT: ${{ vars.VITE_PEER_PORT }}
+          VITE_PEER_PATH: ${{ vars.VITE_PEER_PATH }}
+          VITE_PEER_SECURE: ${{ vars.VITE_PEER_SECURE }}
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3

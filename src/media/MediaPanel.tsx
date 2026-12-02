@@ -62,14 +62,24 @@ export function MediaPanel() {
     const frame = document.querySelector<HTMLElement>('.camview-frame');
     if (!frame) return notify('Önce sağ panelde kamera görünümü açık olmalı.');
     useMedia.getState().setRecording(true);
-    const done = startCompositeRecording(frame);
+    let done: Promise<Blob>;
+    try {
+      done = startCompositeRecording(frame);
+    } catch (e) {
+      useMedia.getState().setRecording(false);
+      return notify(e instanceof Error ? e.message : 'Kayıt başlatılamadı.');
+    }
     if (totalDuration(st.scene.shots) > 0) st.playSequence();
     // Stop with the timeline when it reaches its end.
     const unsub = useStore.subscribe((s, prev) => {
       if (prev.playing && !s.playing) stopCompositeRecording();
     });
     try {
-      const blob = await done;
+      const blob = await done.catch((e: unknown) => {
+        notify(e instanceof Error ? e.message : 'Kayıt başlatılamadı.');
+        return null;
+      });
+      if (!blob) return;
       downloadBlob(blob, `${slug(st.scene.name)}-kompozit.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`);
       notify('Kompozit kayıt indirildi.');
     } finally {
