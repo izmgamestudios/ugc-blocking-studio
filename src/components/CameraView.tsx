@@ -12,7 +12,7 @@ import { captureApi, captureFrame } from '../lib/capture';
 import { cameraRollRad } from '../lib/moves';
 import { currentView } from '../lib/view';
 import { downloadBlob, slug } from '../lib/api';
-import { hasKeys } from '../lib/shots';
+import { hasKeys, shortTitle } from '../lib/shots';
 import { GREYBOX, PAPER } from '../lib/theme';
 
 function ViewCam() {
@@ -98,14 +98,32 @@ export function CameraView() {
   return (
     <div className="camview">
       <div className="camview-head">
-        <strong>
-          {shotIndex ? `#${shotIndex} · ` : ''}
-          {cam.name}
-        </strong>
-        <span className="muted">
-          {Math.round(v.pose.focalMm)}mm · {cam.aspect}
-          {shot ? ` · ${shot.size} · ${hasKeys(shot) ? `${shot.keyframes?.length} keyframe` : shot.move} · ${v.local.toFixed(1)}/${shot.duration}s` : ' · canlı kamera'}
-        </span>
+        <div className="camview-title">
+          <strong>
+            {shotIndex ? `#${shotIndex} · ` : ''}
+            {cam.name}
+          </strong>
+          {shot && (
+            <span className="camview-shot" title={shot.title}>
+              {shortTitle(shot.title)}
+            </span>
+          )}
+        </div>
+        <div className="camview-meta muted">
+          <span>
+            {Math.round(v.pose.focalMm)} mm
+            {Math.round(v.pose.focalMm) !== Math.round(cam.focalMm) && <span title="Shot lensi kamera ayarından farklı (keyframe / teknik)"> (kamera {Math.round(cam.focalMm)})</span>}
+            {' · '}
+            {cam.aspect}
+            {shot ? ` · ${shot.size} · ${hasKeys(shot) ? `${shot.keyframes?.length} keyframe` : shot.move}` : ' · canlı kamera'}
+            {Math.round(v.pose.rollDeg) !== 0 && ` · roll ${Math.round(v.pose.rollDeg)}°`}
+          </span>
+          {shot && (
+            <span className="camview-time">
+              {v.local.toFixed(1)} / {shot.duration.toFixed(1)} sn
+            </span>
+          )}
+        </div>
       </div>
       <div className="camview-frame" style={{ aspectRatio: aspectCss(cam.aspect), ...(portrait ? { height: '42vh' } : { width: '100%' }) }}>
         <Canvas shadows dpr={[1, 2]} gl={{ antialias: true }}>

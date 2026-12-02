@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useStore } from '../store';
 import type { Shot } from '../types';
-import { hasKeys, shotStart, sortKeys, totalDuration, trimShot } from '../lib/shots';
+import { hasKeys, shortTitle, shotStart, sortKeys, totalDuration, trimShot } from '../lib/shots';
 import { CLIP_COLORS } from '../lib/theme';
 
 
@@ -26,7 +26,6 @@ export function Timeline() {
   const drag = useRef<Drag | null>(null);
 
   const total = totalDuration(scene.shots);
-  const camIndex = new Map(scene.cameras.map((c, i) => [c.id, i]));
   const active = scene.shots.find((s) => s.id === activeShotId);
   const width = Math.max(total * pps + 120, 400);
 
@@ -120,7 +119,8 @@ export function Timeline() {
             {scene.shots.map((s, i) => {
               const start = shotStart(scene.shots, s.id);
               const cam = scene.cameras.find((c) => c.id === s.cameraId);
-              const color = CLIP_COLORS[(camIndex.get(s.cameraId) ?? 0) % CLIP_COLORS.length];
+              // Lanes cycle by shot number (design system: clip-1…clip-8), so neighbouring shots always differ.
+              const color = CLIP_COLORS[i % CLIP_COLORS.length];
               const isActive = s.id === activeShotId;
               return (
                 <div
@@ -138,7 +138,12 @@ export function Timeline() {
                 >
                   <div className="tl-handle left" onPointerDown={(e) => startTrim(e, s, 'start')} onPointerMove={onMove} onPointerUp={onUp} aria-label="Baştan kırp" />
                   <div className="tl-label">
-                    <b>{i + 1}</b> {cam?.name ?? '?'} · {hasKeys(s) ? `${s.keyframes?.length}◆` : s.move}
+                    <div className="tl-title">
+                      <b>{i + 1}</b> {shortTitle(s.title)}
+                    </div>
+                    <div className="tl-sub">
+                      {cam?.name ?? '?'} · {s.size} · {hasKeys(s) ? `${s.keyframes?.length}◆` : s.move}
+                    </div>
                   </div>
                   {s.keyframes &&
                     sortKeys(s.keyframes).map((k, ki) => (

@@ -11,6 +11,12 @@ export interface ShotPose {
   rollDeg: number;
 }
 
+/** The step part of a generated title ("Hook → Demo → CTA · Demo — creator anlatır" → "Demo — creator anlatır"). */
+export const shortTitle = (title: string): string => {
+  const i = title.lastIndexOf(' · ');
+  return (i >= 0 ? title.slice(i + 3) : title).trim();
+};
+
 export const shotRange = (s: Shot): [number, number] => s.range ?? [0, 1];
 export const hasKeys = (s: Shot): boolean => !!s.keyframes && s.keyframes.length > 0;
 

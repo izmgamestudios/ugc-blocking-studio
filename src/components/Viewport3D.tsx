@@ -58,7 +58,13 @@ function SelectionGizmo() {
       translationSnap={snap > 0 ? snap : null}
       rotationSnap={Math.PI / 24}
       onMouseDown={() => {
-        useStore.getState().checkpoint();
+        const st = useStore.getState();
+        st.checkpoint();
+        // Editing a camera edits the camera object, not the shot pose drawn in Shot follow mode.
+        if (entity.type === 'camera') {
+          if (st.playing) st.stop();
+          if (st.follow === 'shot') st.setFollow('camera');
+        }
         if (entity.type === 'prop') {
           scaleBase.current = { size: [...entity.size], grounded: Math.abs(entity.position[1] - entity.size[1] / 2) < 0.02 };
         }
