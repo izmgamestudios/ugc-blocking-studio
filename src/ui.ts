@@ -36,6 +36,8 @@ interface UiState {
   phoneOpen: boolean;
   /** Device test dialog (beta QA). */
   devTestOpen: boolean;
+  /** Beta feedback dialog; `report` pre-attaches a device-test report. */
+  feedback: { report?: string } | null;
   /** Sidebar lower half: object properties or media layers. */
   sideTab: 'props' | 'media';
   /** Phone layout: the one pane on screen, and the ☰ menu sheet. */
@@ -61,6 +63,8 @@ interface UiState {
   setTutorialStep: (step: number | null) => void;
   setPhoneOpen: (v: boolean) => void;
   setDevTestOpen: (v: boolean) => void;
+  openFeedback: (report?: string) => void;
+  closeFeedback: () => void;
   setSideTab: (t: 'props' | 'media') => void;
   setMobilePane: (p: MobilePane) => void;
   setMenuSheet: (v: boolean) => void;
@@ -118,6 +122,7 @@ export const useUi = create<UiState>((set, get) => ({
   tutorialStep: null,
   phoneOpen: false,
   devTestOpen: false,
+  feedback: null,
   sideTab: 'props',
   mobilePane: 'plan',
   menuSheet: false,
@@ -157,6 +162,8 @@ export const useUi = create<UiState>((set, get) => ({
     set({ phoneOpen, menuSheet: false, sideTab: phoneOpen ? 'media' : get().sideTab, sidebar: phoneOpen ? true : get().sidebar, ...(phoneOpen && isMobile() ? { mobilePane: 'camera' as const } : {}) }),
   // On phones the side panel is the Kamera pane, so switching tabs also brings that pane up.
   setDevTestOpen: (devTestOpen) => set({ devTestOpen, menuSheet: false }),
+  openFeedback: (report) => set({ feedback: { report }, devTestOpen: false, menuSheet: false }),
+  closeFeedback: () => set({ feedback: null }),
   setSideTab: (sideTab) => set({ sideTab, sidebar: true, ...(isMobile() ? { mobilePane: 'camera' as const } : {}) }),
   setMobilePane: (mobilePane) => set({ mobilePane, menuSheet: false }),
   setMenuSheet: (menuSheet) => set({ menuSheet }),

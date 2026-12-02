@@ -267,6 +267,7 @@ export function PhoneCam({ hostId }: { hostId: string }) {
         {!arSupported && !tracking && <p className="muted small">AR 6DoF (konumla birlikte) bu cihazda yok; ARCore destekli Android + Chrome gerekir. Jiroskop her telefonda çalışır.</p>}
 
         <a className="phone-link small" href="#test">Bu telefon uyumlu mu? Cihaz testi →</a>
+        <a className="phone-link small" href="#feedback">Geri bildirim gönder →</a>
         {(live || tracking) && (
           <button type="button" className={recording ? 'danger wide' : 'primary wide'} onClick={toggleRecord}>
             {recording ? '■ Kaydı bitir' : `● Kaydet (${[live && 'video', tracking && 'hareket logu'].filter(Boolean).join(' + ')})`}

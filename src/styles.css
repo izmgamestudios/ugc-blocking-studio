@@ -557,3 +557,11 @@ button.danger.wide { background: var(--danger); border-color: var(--danger); col
 .devtest-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .devtest-modal { width: min(680px, 100%); }
 .phone-link { color: var(--accent-ink); text-align: center; padding: 8px 0; }
+
+/* Beta feedback */
+.feedback { display: flex; flex-direction: column; gap: 10px; }
+.feedback h3 { margin: 0; }
+.feedback-head { display: flex; align-items: center; justify-content: space-between; }
+.feedback textarea { width: 100%; resize: vertical; background: var(--surface-inset); border: 1px solid var(--line); border-radius: 5px; padding: 8px; color: var(--ink); font: inherit; }
+.feedback .seg button { flex: 1; }
+.feedback-badge { margin: 0; font-weight: 700; color: var(--accent-ink); }

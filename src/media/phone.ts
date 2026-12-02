@@ -36,9 +36,10 @@ export function peerOptions(env: Record<string, string | undefined> = import.met
   return {
     debug: 0,
     host,
-    port: Number(env.VITE_PEER_PORT ?? 443),
-    path: env.VITE_PEER_PATH ?? '/',
-    secure: (env.VITE_PEER_SECURE ?? 'true') !== 'false',
+    // CI passes unset repository variables as empty strings, so '' counts as "not set".
+    port: Number(env.VITE_PEER_PORT || 443),
+    path: env.VITE_PEER_PATH || '/',
+    secure: (env.VITE_PEER_SECURE || 'true') !== 'false',
   };
 }
 
