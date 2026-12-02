@@ -38,6 +38,8 @@ export interface CameraEntity {
   /** Full-frame equivalent focal length. */
   focalMm: number;
   aspect: Aspect;
+  /** Roll around the view axis in degrees; positive = clockwise as the operator sees it (Dutch angle). Default 0. */
+  rollDeg?: number;
   roomId?: string;
   /** Created by an auto tool (replaced on re-run). */
   auto?: boolean;
@@ -101,6 +103,8 @@ export interface CamKey {
   position: Vec3;
   target: Vec3;
   focalMm: number;
+  /** Roll in degrees (see CameraEntity.rollDeg). Default 0. */
+  rollDeg?: number;
 }
 
 export interface Shot {

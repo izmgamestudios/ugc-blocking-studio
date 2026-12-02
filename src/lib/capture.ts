@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { Aspect } from '../types';
 import type { CamPose } from './moves';
 import { aspectRatio, vFovDeg } from './lens';
+import { cameraRollRad } from './moves';
 
 type CaptureFn = (pose: CamPose, focalMm: number, aspect: Aspect, width: number, supersample?: number) => HTMLCanvasElement;
 
@@ -45,6 +46,7 @@ export function captureFrame(
   const cam = new THREE.PerspectiveCamera(vFovDeg(focalMm, aspect), W / H, 0.03, 200);
   cam.position.set(...pose.position);
   cam.lookAt(new THREE.Vector3(...pose.target));
+  cam.rotateZ(cameraRollRad(pose.rollDeg));
   cam.updateMatrixWorld();
   cam.updateProjectionMatrix();
 

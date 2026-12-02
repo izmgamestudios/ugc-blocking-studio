@@ -11,12 +11,12 @@ Vineyard, J. (2010). *Sinemada Çekim Teknikleri: Her Sinemacının Bilmesi Gere
 | Ne | Nerede | Kaynaktan alınan |
 |---|---|---|
 | Teknik kütüphanesi (48 teknik, 8 bölüm) | `src/lib/techniques.ts`, Çekim → Teknik kütüphanesi (`L`) | Teknik adları, bölüm düzeni, Türkçe baskıdaki sayfa numaraları |
-| Uygulanabilir teknikler (25 adet, ▶) | Aynı dosyadaki `recipe` fonksiyonları | Tekniğin tanımı; kamera konumu, hedef ve odak uzaklığı hesapları bu projeye aittir |
+| Uygulanabilir teknikler (27 adet, ▶) | Aynı dosyadaki `recipe` fonksiyonları | Tekniğin tanımı; kamera konumu, hedef ve odak uzaklığı hesapları bu projeye aittir |
 | Şablonlar (5 sekans) | `src/lib/templates.ts`, Çekim → Şablonlar | Her adım bir tekniğe ve sayfasına atıf yapar |
 | Shot notları | Teknikten üretilen her shot’ın `notes` alanı | `(Vineyard, Sinemada Çekim Teknikleri, s. N)` atfı |
 
 - Açıklamalar (“Nedir?”) ve UGC uyarlamaları bu proje için **yeniden yazılmış kısa özetlerdir**; eserden alıntı yapılmamıştır.
-- Greybox ortamının simüle edemediği teknikler (netlik, kamera roll, kurgu, ışık efektleri) **referans kartı** (◇) olarak yer alır.
+- Greybox ortamının simüle edemediği teknikler (netlik, kurgu, ışık efektleri) **referans kartı** (◇) olarak yer alır.
 - Kitaptaki film örnekleri, çizimler ve alıştırmalar projeye alınmamıştır. Tamamı için yayınevi baskısına başvurun.
 
 ## İkincil kaynak — set verisi

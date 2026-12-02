@@ -6,8 +6,11 @@ export const ACCENT = '#f5a524'; // --accent: selection in 2D plan and 3D greybo
 export const KEYFRAME = '#ffd166'; // --keyframe: active camera, keyframe diamonds, light aims
 export const PAPER = '#f4f1ea'; // --paper-sketch: sketch-mode background (viewport, camera, storyboard)
 
-/** Timeline / shot-list lane colors, cycled by shot number. */
-export const CLIP_COLORS = ['#4b6a8c', '#6b5a8c', '#3f7a6c', '#8c6a4b', '#7a4b5f', '#5c7a3f', '#4b7a8c', '#8c7a4b'] as const;
+/**
+ * Timeline / shot-list lane colors, cycled by shot number. Clip labels are white, so every lane
+ * must keep ≥ 4.5:1 against #ffffff (clip-8 was #8c7a4b at 4.2:1; now #7e6e44 at 5.0:1).
+ */
+export const CLIP_COLORS = ['#4b6a8c', '#6b5a8c', '#3f7a6c', '#8c6a4b', '#7a4b5f', '#5c7a3f', '#4b7a8c', '#7e6e44'] as const;
 
 /** 3D greybox (non-sketch) palette. */
 export const GREYBOX = {

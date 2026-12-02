@@ -8,6 +8,7 @@ export interface ShotPose {
   position: Vec3;
   target: Vec3;
   focalMm: number;
+  rollDeg: number;
 }
 
 export const shotRange = (s: Shot): [number, number] => s.range ?? [0, 1];
@@ -30,8 +31,9 @@ export function evalKeys(keysIn: CamKey[], t: number): ShotPose {
   const keys = sortKeys(keysIn);
   const first = keys[0];
   const last = keys[keys.length - 1];
-  if (t <= first.t || keys.length === 1) return { position: first.position, target: first.target, focalMm: first.focalMm };
-  if (t >= last.t) return { position: last.position, target: last.target, focalMm: last.focalMm };
+  const roll = (k: CamKey) => k.rollDeg ?? 0;
+  if (t <= first.t || keys.length === 1) return { position: first.position, target: first.target, focalMm: first.focalMm, rollDeg: roll(first) };
+  if (t >= last.t) return { position: last.position, target: last.target, focalMm: last.focalMm, rollDeg: roll(last) };
   let i = 0;
   while (i < keys.length - 2 && t > keys[i + 1].t) i++;
   const k1 = keys[i];
@@ -43,6 +45,7 @@ export function evalKeys(keysIn: CamKey[], t: number): ShotPose {
     position: catmull(k0.position, k1.position, k2.position, k3.position, u),
     target: catmull(k0.target, k1.target, k2.target, k3.target, u),
     focalMm: lerp(k1.focalMm, k2.focalMm, u * u * (3 - 2 * u)),
+    rollDeg: lerp(roll(k1), roll(k2), u * u * (3 - 2 * u)),
   };
 }
 
@@ -52,7 +55,7 @@ export function evalShot(shot: Shot, cam: CameraEntity, local: number): ShotPose
   const [a, b] = shotRange(shot);
   const u = shot.duration > 0 ? Math.min(1, Math.max(0, local / shot.duration)) : 0;
   const pose = evalMove({ position: cam.position, target: cam.target }, shot.move, shot.amount, a + (b - a) * u);
-  return { ...pose, focalMm: cam.focalMm };
+  return { ...pose, focalMm: cam.focalMm, rollDeg: cam.rollDeg ?? 0 };
 }
 
 export const totalDuration = (shots: Shot[]): number => shots.reduce((n, s) => n + s.duration, 0);

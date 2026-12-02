@@ -30,5 +30,5 @@ export function currentView(
   }
   const cam = sel ?? (active && scene.cameras.find((c) => c.id === active.cameraId)) ?? scene.cameras[0];
   if (!cam) return null;
-  return { cam, local: 0, pose: { position: cam.position, target: cam.target, focalMm: cam.focalMm } };
+  return { cam, local: 0, pose: { position: cam.position, target: cam.target, focalMm: cam.focalMm, rollDeg: cam.rollDeg ?? 0 } };
 }

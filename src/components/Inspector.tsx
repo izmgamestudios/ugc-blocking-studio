@@ -85,6 +85,12 @@ export function Inspector() {
           ))}
         </div>
         <div className="muted small">Dikey FOV {fix(vFovDeg(e.focalMm, e.aspect), 1)}° · {shots} shot</div>
+        <RangeField label="Roll (Eğik Açı)" value={e.rollDeg ?? 0} min={-45} max={45} step={1} unit="°" onChange={(v) => st.updateCamera(e.id, { rollDeg: v })} />
+        {(e.rollDeg ?? 0) !== 0 && (
+          <button type="button" className="mini" onClick={() => { st.checkpoint(); st.updateCamera(e.id, { rollDeg: 0 }); }}>
+            Roll sıfırla
+          </button>
+        )}
         <SelectField label="Format" value={e.aspect} options={ASPECTS} onChange={(v) => st.updateCamera(e.id, { aspect: v })} />
         <Vec3Field label="Konum (m)" value={e.position} onChange={(v) => st.updateCamera(e.id, { position: v })} />
         <Vec3Field label="Hedef (m)" value={e.target} onChange={(v) => st.updateCamera(e.id, { target: v })} />

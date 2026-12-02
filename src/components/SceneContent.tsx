@@ -246,7 +246,11 @@ function CameraGizmo({ c, selected, active }: { c: CameraEntity; selected: boole
   }, [fov, ar]);
   useEffect(() => () => geom.dispose(), [geom]);
   useLayoutEffect(() => {
-    group.current?.lookAt(new THREE.Vector3(...c.target));
+    const g = group.current;
+    if (!g) return;
+    g.lookAt(new THREE.Vector3(...c.target));
+    // The gizmo's +Z points at the target, so a clockwise operator roll is a positive rotateZ here.
+    g.rotateZ(((c.rollDeg ?? 0) * Math.PI) / 180);
   });
   const color = selected ? SELECT : active ? '#ffd166' : '#e6e6e6';
   const onClick = (e: ThreeEvent<MouseEvent>) => {

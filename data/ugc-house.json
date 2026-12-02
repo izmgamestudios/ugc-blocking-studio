@@ -8,7 +8,8 @@
   "units": {
     "length": "m",
     "origin": "top-left of floor plan (balcony/window side = y:0)",
-    "pxPerMeterInSource": 55.0
+    "pxPerMeterInSource": 55.0,
+    "wallHeightM": 2.7
   },
   "house": {
     "name": "UGC House",
@@ -32,7 +33,13 @@
           "w": 15.27,
           "h": 0.98
         },
-        "note": "Kablo kanalı + ışık deposu"
+        "note": "Kablo kanalı + ışık deposu",
+        "walls": {
+          "n": 0,
+          "s": 0,
+          "e": 0,
+          "w": 0
+        }
       },
       {
         "code": "PD",
@@ -224,7 +231,11 @@
             "y": 4.53
           }
         }
-      ]
+      ],
+      "walls": {
+        "n": 0,
+        "e": 0
+      }
     },
     {
       "code": "MT",
@@ -301,7 +312,11 @@
             "y": 3.0
           }
         }
-      ]
+      ],
+      "walls": {
+        "n": 0,
+        "w": 0
+      }
     },
     {
       "code": "YM",
@@ -376,7 +391,12 @@
             "y": 5.62
           }
         }
-      ]
+      ],
+      "walls": {
+        "n": 0,
+        "e": 0,
+        "w": 0
+      }
     },
     {
       "code": "BL",
@@ -456,7 +476,13 @@
             "y": 0.71
           }
         }
-      ]
+      ],
+      "walls": {
+        "n": 1.1,
+        "w": 1.1,
+        "e": 1.1,
+        "s": 0
+      }
     },
     {
       "code": "GR",
@@ -840,6 +866,501 @@
           }
         }
       ]
+    }
+  ],
+  "props": [
+    {
+      "room": "SL",
+      "preset": "rug",
+      "x": 2.6,
+      "y": 4.8,
+      "size": [
+        3.2,
+        0.02,
+        2.4
+      ]
+    },
+    {
+      "room": "SL",
+      "preset": "sofa-3",
+      "x": 2.64,
+      "y": 5.95,
+      "name": "Kanepe",
+      "size": [
+        2.4,
+        0.85,
+        0.95
+      ],
+      "rotationDeg": 180.0
+    },
+    {
+      "room": "SL",
+      "preset": "coffee-round",
+      "x": 2.67,
+      "y": 4.6,
+      "name": "Sehpa Ø80",
+      "detail": true
+    },
+    {
+      "room": "SL",
+      "kind": "person",
+      "name": "Creator",
+      "x": 2.64,
+      "y": 5.25,
+      "size": [
+        0.5,
+        1.7,
+        0.35
+      ],
+      "hero": true,
+      "layer": "genel"
+    },
+    {
+      "room": "SL",
+      "preset": "floor-lamp",
+      "x": 4.95,
+      "y": 5.95
+    },
+    {
+      "room": "SL",
+      "preset": "olive-tree",
+      "x": 0.6,
+      "y": 2.3
+    },
+    {
+      "room": "SL",
+      "preset": "art-frame",
+      "x": 2.6,
+      "y": 6.5,
+      "centerHeightM": 1.6,
+      "name": "Soyut baskı",
+      "rotationDeg": 180.0
+    },
+    {
+      "room": "YM",
+      "preset": "dining-round",
+      "x": 6.82,
+      "y": 4.18,
+      "name": "Masa Ø120",
+      "hero": true,
+      "detail": true
+    },
+    {
+      "room": "YM",
+      "preset": "chair",
+      "x": 6.82,
+      "y": 3.32,
+      "name": "Sandalye 1"
+    },
+    {
+      "room": "YM",
+      "preset": "chair",
+      "x": 6.82,
+      "y": 5.04,
+      "name": "Sandalye 2",
+      "rotationDeg": 180.0
+    },
+    {
+      "room": "YM",
+      "preset": "chair",
+      "x": 5.96,
+      "y": 4.18,
+      "name": "Sandalye 3",
+      "rotationDeg": 90.0
+    },
+    {
+      "room": "YM",
+      "preset": "chair",
+      "x": 7.68,
+      "y": 4.18,
+      "name": "Sandalye 4",
+      "rotationDeg": -90.0
+    },
+    {
+      "room": "YM",
+      "preset": "pendant",
+      "x": 6.82,
+      "y": 4.18,
+      "name": "Keten sarkıt"
+    },
+    {
+      "room": "YM",
+      "preset": "vase",
+      "x": 6.9,
+      "y": 4.1,
+      "centerHeightM": 0.9
+    },
+    {
+      "room": "MT",
+      "preset": "kitchen-run",
+      "x": 11.16,
+      "y": 4.2,
+      "name": "Tezgah + üst dolap",
+      "size": [
+        4.5,
+        2.3,
+        0.65
+      ],
+      "rotationDeg": -90.0
+    },
+    {
+      "room": "MT",
+      "preset": "island",
+      "x": 9.56,
+      "y": 4.45,
+      "name": "Ada",
+      "size": [
+        1.0,
+        0.92,
+        2.4
+      ],
+      "hero": true
+    },
+    {
+      "room": "MT",
+      "preset": "cutting-board",
+      "x": 9.5,
+      "y": 4.3,
+      "centerHeightM": 0.935,
+      "detail": true
+    },
+    {
+      "room": "MT",
+      "kind": "cylinder",
+      "name": "Seramik kase",
+      "x": 9.62,
+      "y": 4.75,
+      "centerHeightM": 0.97,
+      "size": [
+        0.22,
+        0.1,
+        0.22
+      ],
+      "layer": "dekor"
+    },
+    {
+      "room": "MT",
+      "preset": "product-bottle",
+      "x": 9.4,
+      "y": 4.85,
+      "centerHeightM": 1.045,
+      "name": "Cam şişe"
+    },
+    {
+      "room": "MT",
+      "preset": "stool",
+      "x": 8.85,
+      "y": 4.0,
+      "rotationDeg": 90.0
+    },
+    {
+      "room": "MT",
+      "preset": "stool",
+      "x": 8.85,
+      "y": 4.9,
+      "rotationDeg": 90.0
+    },
+    {
+      "room": "MT",
+      "preset": "fridge",
+      "x": 11.1,
+      "y": 6.2,
+      "rotationDeg": -90.0
+    },
+    {
+      "room": "BL",
+      "preset": "olive-tree",
+      "x": 0.85,
+      "y": 0.85,
+      "name": "Zeytin saksı",
+      "size": [
+        0.6,
+        1.6,
+        0.6
+      ]
+    },
+    {
+      "room": "BL",
+      "preset": "dining-round",
+      "x": 4.9,
+      "y": 0.85,
+      "name": "Bistro masa",
+      "size": [
+        0.7,
+        0.74,
+        0.7
+      ],
+      "hero": true,
+      "detail": true
+    },
+    {
+      "room": "BL",
+      "preset": "chair",
+      "x": 4.25,
+      "y": 0.85,
+      "name": "Hasır sandalye 1",
+      "rotationDeg": 90.0
+    },
+    {
+      "room": "BL",
+      "preset": "chair",
+      "x": 5.55,
+      "y": 0.85,
+      "name": "Hasır sandalye 2",
+      "rotationDeg": -90.0
+    },
+    {
+      "room": "BL",
+      "preset": "plant",
+      "x": 10.9,
+      "y": 0.85
+    },
+    {
+      "room": "FS",
+      "preset": "paper-backdrop",
+      "x": 13.46,
+      "y": 1.15,
+      "name": "Kağıt fon"
+    },
+    {
+      "room": "FS",
+      "preset": "product-table",
+      "x": 13.45,
+      "y": 2.15,
+      "hero": true
+    },
+    {
+      "room": "FS",
+      "preset": "product-box",
+      "x": 13.45,
+      "y": 2.15,
+      "centerHeightM": 0.895,
+      "name": "Ürün",
+      "detail": true
+    },
+    {
+      "room": "FS",
+      "preset": "softbox",
+      "x": 12.2,
+      "y": 2.9,
+      "rotationDeg": 144.0
+    },
+    {
+      "room": "FS",
+      "preset": "softbox",
+      "x": 14.7,
+      "y": 2.9,
+      "rotationDeg": -144.0
+    },
+    {
+      "room": "GR",
+      "kind": "box",
+      "name": "Konsol",
+      "x": 14.85,
+      "y": 5.0,
+      "size": [
+        0.4,
+        0.8,
+        1.4
+      ],
+      "hero": true,
+      "detail": true,
+      "layer": "mobilya"
+    },
+    {
+      "room": "GR",
+      "preset": "mirror-round",
+      "x": 15.12,
+      "y": 5.0,
+      "centerHeightM": 1.5,
+      "name": "Yuvarlak ayna",
+      "rotationDeg": -90.0
+    },
+    {
+      "room": "GR",
+      "preset": "bench",
+      "x": 11.98,
+      "y": 4.9,
+      "name": "Bank",
+      "size": [
+        1.0,
+        0.45,
+        0.4
+      ],
+      "rotationDeg": 90.0
+    },
+    {
+      "room": "GR",
+      "preset": "door",
+      "x": 15.2,
+      "y": 4.6,
+      "name": "Giriş kapısı",
+      "rotationDeg": 90.0
+    },
+    {
+      "room": "YT",
+      "preset": "bed-double",
+      "x": 2.18,
+      "y": 9.75,
+      "name": "Yatak",
+      "rotationDeg": 180.0,
+      "hero": true,
+      "detail": true
+    },
+    {
+      "room": "YT",
+      "preset": "nightstand",
+      "x": 0.95,
+      "y": 10.6,
+      "name": "Komodin 1",
+      "rotationDeg": 180.0
+    },
+    {
+      "room": "YT",
+      "preset": "nightstand",
+      "x": 3.4,
+      "y": 10.6,
+      "name": "Komodin 2",
+      "rotationDeg": 180.0
+    },
+    {
+      "room": "YT",
+      "preset": "table-lamp",
+      "x": 0.95,
+      "y": 10.6,
+      "centerHeightM": 0.75,
+      "name": "Abajur 1"
+    },
+    {
+      "room": "YT",
+      "preset": "table-lamp",
+      "x": 3.4,
+      "y": 10.6,
+      "centerHeightM": 0.75,
+      "name": "Abajur 2"
+    },
+    {
+      "room": "VN",
+      "preset": "vanity-double",
+      "x": 6.45,
+      "y": 8.07,
+      "name": "Çift lavabo tezgah",
+      "size": [
+        2.2,
+        0.85,
+        0.55
+      ],
+      "hero": true,
+      "detail": true
+    },
+    {
+      "room": "VN",
+      "preset": "mirror-round",
+      "x": 5.9,
+      "y": 7.78,
+      "centerHeightM": 1.5,
+      "name": "Ayna 1",
+      "size": [
+        0.7,
+        0.7,
+        0.04
+      ]
+    },
+    {
+      "room": "VN",
+      "preset": "mirror-round",
+      "x": 7.0,
+      "y": 7.78,
+      "centerHeightM": 1.5,
+      "name": "Ayna 2",
+      "size": [
+        0.7,
+        0.7,
+        0.04
+      ]
+    },
+    {
+      "room": "CL",
+      "preset": "desk",
+      "x": 9.91,
+      "y": 8.3,
+      "name": "Meşe masa",
+      "hero": true
+    },
+    {
+      "room": "CL",
+      "preset": "monitor",
+      "x": 9.91,
+      "y": 8.1,
+      "centerHeightM": 1.0,
+      "detail": true
+    },
+    {
+      "room": "CL",
+      "preset": "office-chair",
+      "x": 9.91,
+      "y": 9.0,
+      "rotationDeg": 180.0
+    },
+    {
+      "room": "CL",
+      "preset": "bookshelf",
+      "x": 10.0,
+      "y": 10.67,
+      "name": "Raf duvarı",
+      "size": [
+        2.6,
+        2.0,
+        0.32
+      ],
+      "rotationDeg": 180.0
+    },
+    {
+      "room": "PD",
+      "preset": "bookshelf",
+      "x": 12.3,
+      "y": 9.28,
+      "name": "Raf sistemi",
+      "size": [
+        2.9,
+        2.0,
+        0.45
+      ],
+      "rotationDeg": 90.0
+    }
+  ],
+  "practicals": [
+    {
+      "room": "SL",
+      "name": "Zemin lambası (practical)",
+      "x": 4.95,
+      "y": 5.95,
+      "heightM": 1.55,
+      "intensity": 0.6
+    },
+    {
+      "room": "YM",
+      "name": "Keten sarkıt (practical)",
+      "x": 6.82,
+      "y": 4.18,
+      "heightM": 1.85,
+      "intensity": 0.8
+    },
+    {
+      "room": "MT",
+      "name": "Ada sarkıtı (practical)",
+      "x": 9.56,
+      "y": 4.45,
+      "heightM": 1.9,
+      "intensity": 0.5
+    },
+    {
+      "room": "YT",
+      "name": "Komodin abajur (practical)",
+      "x": 0.95,
+      "y": 10.55,
+      "heightM": 0.75,
+      "intensity": 0.4
     }
   ],
   "continuityMatrix": {

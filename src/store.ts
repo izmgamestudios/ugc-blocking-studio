@@ -646,7 +646,7 @@ export const useStore = create<Store>((set, get) => {
       const base = bakeKeys(hit.shot, cam);
       // First keyframe on a preset shot: keep the move's shape as baked keys, then add the camera's current pose.
       const keys = base.filter((k) => Math.abs(k.t - t) > 0.05);
-      keys.push({ t, position: [...cam.position], target: [...cam.target], focalMm: cam.focalMm });
+      keys.push({ t, position: [...cam.position], target: [...cam.target], focalMm: cam.focalMm, rollDeg: cam.rollDeg ?? 0 });
       mutate((d) => ({
         ...d,
         shots: d.shots.map((s) => (s.id === hit.shot.id ? { ...s, keyframes: sortKeys(keys), move: 'static', amount: 0, range: undefined } : s)),
@@ -671,7 +671,7 @@ export const useStore = create<Store>((set, get) => {
       if (!shot || !k) return;
       mutate((d) => ({
         ...d,
-        cameras: d.cameras.map((c) => (c.id === shot.cameraId ? { ...c, position: [...k.position], target: [...k.target], focalMm: k.focalMm } : c)),
+        cameras: d.cameras.map((c) => (c.id === shot.cameraId ? { ...c, position: [...k.position], target: [...k.target], focalMm: k.focalMm, rollDeg: k.rollDeg ?? 0 } : c)),
       }));
       set({ playhead: shotStart(scene.shots, shotId) + k.t, activeShotId: shotId, selectedId: shot.cameraId });
     },
@@ -685,7 +685,7 @@ export const useStore = create<Store>((set, get) => {
       const p = evalShot(shot, cam, 0);
       mutate((d) => ({
         ...d,
-        cameras: d.cameras.map((c) => (c.id === cam.id ? { ...c, position: p.position, target: p.target, focalMm: p.focalMm } : c)),
+        cameras: d.cameras.map((c) => (c.id === cam.id ? { ...c, position: p.position, target: p.target, focalMm: p.focalMm, rollDeg: p.rollDeg } : c)),
         shots: d.shots.map((s) => (s.id === shotId ? { ...s, keyframes: undefined } : s)),
       }));
     },
