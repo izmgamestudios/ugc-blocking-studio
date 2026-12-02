@@ -5,7 +5,12 @@ import { add, norm, rotY, scale, sub, toRad } from './math';
 export interface CamPose {
   position: Vec3;
   target: Vec3;
+  /** Roll in degrees; positive = clockwise as the operator sees it. */
+  rollDeg?: number;
 }
+
+/** Applies a pose's roll to a three.js camera after lookAt (cameras look down their local -Z). */
+export const cameraRollRad = (rollDeg = 0): number => -(rollDeg * Math.PI) / 180;
 
 export const CAMERA_MOVES: CameraMove[] = [
   'static',

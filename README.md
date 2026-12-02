@@ -31,7 +31,7 @@ Low-poly **greybox previz** for UGC / short-form shoots. Place props, cameras an
 | **Panels** | Tool shelf `T`, sidebar (camera view + properties) `N`, library / layers `Shift+T`; `Ctrl+Space` maximizes the pane under the pointer. Panel state is remembered per browser. |
 | **Search & add** | `F3` command search (Turkish-diacritic tolerant: `isik` finds `ışık`), `Shift+A` add menu at the pointer, `F1` shortcut sheet. |
 | **Status bar** | Context key hints, selection, scene stats. |
-| **Technique library** | `L`: 48 camera techniques from Vineyard's *Sinemada Çekim Teknikleri* with page references; 25 of them build a keyframed shot on the selected camera in one click. |
+| **Technique library** | `L`: 48 camera techniques from Vineyard's *Sinemada Çekim Teknikleri* with page references; 27 of them build a keyframed shot on the selected camera in one click. |
 | **Templates** | Çekim → Şablon: Hook → Demo → CTA, Ürün reveal, Zoom In'e Kesme, Set turu, Rutin montajı — a new camera plus a shot sequence in any set. |
 | **Tutorial** | 10-step guided tour, opens on first visit; Yardım → Adım adım eğitim. |
 

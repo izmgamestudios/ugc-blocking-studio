@@ -77,7 +77,7 @@ function framePos(ctx: RecipeCtx, size: ShotSize, focal: number, y?: number): Ve
   return [p[0], clampY(y ?? ctx.position[1], ctx), p[2]];
 }
 
-const key = (t: number, position: Vec3, target: Vec3, focalMm: number): CamKey => ({ t, position, target, focalMm });
+const key = (t: number, position: Vec3, target: Vec3, focalMm: number, rollDeg = 0): CamKey => ({ t, position, target, focalMm, rollDeg });
 
 /** Bake a preset move from a start pose into keyframes (camera entity is left untouched). */
 function baked(start: { position: Vec3; target: Vec3; focalMm: number }, ctx: RecipeCtx, size: ShotSize, move: CameraMove, amount: number, duration: number): RecipeResult {
@@ -171,7 +171,8 @@ export const TECHNIQUES: Technique[] = [
   {
     id: 'dutch', name: 'Eğik Açı', aka: 'Dutch tilt', chapter: 'Kompozisyon', page: 27,
     summary: 'Kamera hafifçe yana yatırılarak gerilim ve tedirginlik eklenir.',
-    ugc: 'Greybox kamera roll desteklemiyor; çekimde telefonu 10–15° yatır, kısa vurgu planlarında kullan.',
+    ugc: 'Telefonu 10–15° yatır; kısa vurgu planlarında kullan, uzun konuşmalarda yorar.',
+    recipe: (c) => ({ size: 'MS', move: 'static', duration: 3, keyframes: [key(0, framePos(c, 'MS', 35), c.target, 35, 12)] }),
   },
   {
     id: 'ecu', name: 'Aşırı Yakın Plan', aka: 'Extreme close-up', chapter: 'Kompozisyon', page: 28,
@@ -394,7 +395,11 @@ export const TECHNIQUES: Technique[] = [
   {
     id: 'canted-move', name: 'Açı Kaydırma', aka: 'Rolling Dutch', chapter: 'Kamera', page: 99,
     summary: 'Eğik açı sürekli değişerek baş dönmesi etkisi yaratır.',
-    ugc: 'Kısa enerji geçişleri için; çok kullanılırsa izleyiciyi yorar. (Roll simüle edilmez.)',
+    ugc: 'Kısa enerji geçişleri için; çok kullanılırsa izleyiciyi yorar.',
+    recipe: (c) => {
+      const p = framePos(c, 'MS', 35);
+      return { size: 'MS', move: 'static', duration: 3, keyframes: [key(0, p, c.target, 35, -10), key(1.5, p, c.target, 35, 10), key(3, p, c.target, 35, -6)] };
+    },
   },
 
   // Kurgu

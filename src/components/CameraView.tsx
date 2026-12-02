@@ -9,6 +9,7 @@ import { useUi } from '../ui';
 import { SceneContent } from './SceneContent';
 import { aspectCss, aspectRatio, vFovDeg } from '../lib/lens';
 import { captureApi, captureFrame } from '../lib/capture';
+import { cameraRollRad } from '../lib/moves';
 import { currentView } from '../lib/view';
 import { downloadBlob, slug } from '../lib/api';
 import { hasKeys } from '../lib/shots';
@@ -25,6 +26,7 @@ function ViewCam() {
     if (!v) return;
     c.position.set(...v.pose.position);
     c.lookAt(...v.pose.target);
+    c.rotateZ(cameraRollRad(v.pose.rollDeg));
     c.fov = vFovDeg(v.pose.focalMm, v.cam.aspect);
     c.aspect = size.width / Math.max(1, size.height);
     c.near = 0.03;
@@ -87,7 +89,7 @@ export function CameraView() {
     const fn = captureApi.fn;
     if (!fn) return;
     const w = exportWidth(cam.aspect);
-    const canvas = fn({ position: v.pose.position, target: v.pose.target }, v.pose.focalMm, cam.aspect, w, 1);
+    const canvas = fn({ position: v.pose.position, target: v.pose.target, rollDeg: v.pose.rollDeg }, v.pose.focalMm, cam.aspect, w, 1);
     const name = `${slug(scene.name)}-${slug(cam.name)}${shot ? `-shot${shotIndex}-${v.local.toFixed(1)}s` : ''}.png`;
     canvas.toBlob((b) => b && downloadBlob(b, name), 'image/png');
   };

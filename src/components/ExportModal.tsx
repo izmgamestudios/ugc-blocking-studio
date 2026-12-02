@@ -85,7 +85,7 @@ export function ExportModal() {
           const camAr = aspectRatio(cam.aspect);
           // Render at the camera's own aspect, then letterbox into the export frame.
           const fw = camAr >= W / H ? W : Math.round(H * camAr);
-          const img = capture({ position: pose.position, target: pose.target }, pose.focalMm, cam.aspect, fw, 1);
+          const img = capture({ position: pose.position, target: pose.target, rollDeg: pose.rollDeg }, pose.focalMm, cam.aspect, fw, 1);
           const dh = Math.round(fw / camAr);
           ctx.drawImage(img, Math.round((W - fw) / 2), Math.round((H - dh) / 2), fw, dh);
         }
