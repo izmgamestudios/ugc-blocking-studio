@@ -4,21 +4,21 @@
   --surface-000: #1b1c1f;
   --surface-100: #232529;
   --surface-200: #2b2e33;
-  --surface-hover: var(--surface-hover);
-  --surface-inset: var(--surface-inset);
+  --surface-hover: #33373d;
+  --surface-inset: #18191c;
   /* lines */
   --line: #3a3e44;
-  --line-strong: var(--line-strong);
+  --line-strong: #5a5f67;
   /* text */
   --ink: #e4e6e9;
   --ink-muted: #9aa0a8;
   /* action + state */
   --accent: #f5a524;
-  --accent-hover: var(--accent-hover);
-  --accent-soft: var(--accent-soft);
-  --accent-ink: var(--accent-ink);
+  --accent-hover: #ffb940;
+  --accent-soft: #3d3424;
+  --accent-ink: #ffd28a;
   --on-accent: #1b1c1f;
-  --keyframe: var(--keyframe);
+  --keyframe: #ffd166;
   --danger: #ef6b5b;
   --playhead: var(--danger);
   --sage: #7d8f78;
