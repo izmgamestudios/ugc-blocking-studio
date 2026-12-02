@@ -6,10 +6,11 @@ import { useUi } from '../ui';
 import { toRad } from './math';
 import { findEntity } from './scene';
 import { shotAt, shotStart, totalDuration } from './shots';
-import { exportJson, loadPreset, loadPresetAll, newScene, pickImportFile, save } from './fileActions';
+import { exportCmrtdz, exportJson, loadPreset, loadPresetAll, newScene, pickCmrtdzFile, pickImportFile, save } from './fileActions';
 import { cite, TECHNIQUES } from './techniques';
 import { TEMPLATES } from './templates';
 import { addWebcam } from '../media/store';
+import { APP_VERSION, EARLY_ACCESS } from '../version';
 
 export type MenuId = 'file' | 'edit' | 'add' | 'object' | 'view' | 'playback' | 'shoot' | 'render' | 'help';
 
@@ -84,6 +85,8 @@ export const COMMANDS: Command[] = [
   { id: 'file.presetAll', label: 'UGC House — tüm setler (9 set · 27 kamera)', menu: 'file', hint: 'set bible s2 s3 balkon vanity yatak', run: loadPresetAll },
   { id: 'file.save', label: 'Kaydet', menu: 'file', group: 'io', keys: ['Ctrl+S'], global: true, run: () => void save() },
   { id: 'file.import', label: 'İçe aktar (JSON)…', menu: 'file', group: 'io', keys: ['Ctrl+O'], global: true, run: pickImportFile },
+  { id: 'file.cmrtdzExport', label: 'Dışa aktar (.cmrtdz: sahne + hareket logları)', menu: 'file', group: 'cmrtdz', keys: ['Ctrl+Shift+E'], global: true, hint: 'cmrtdz export kamera hareket', run: () => void exportCmrtdz() },
+  { id: 'file.cmrtdzImport', label: 'İçe aktar (.cmrtdz)…', menu: 'file', group: 'cmrtdz', keys: ['Ctrl+Shift+O'], global: true, hint: 'cmrtdz import kamera hareket', run: pickCmrtdzFile },
   { id: 'file.export', label: 'JSON indir', menu: 'file', group: 'io', keys: ['Ctrl+Shift+S'], global: true, run: exportJson },
 
   // Düzenle
@@ -248,6 +251,13 @@ export const COMMANDS: Command[] = [
 
   // Yardım
   { id: 'help.shortcuts', label: 'Klavye kısayolları', menu: 'help', keys: ['F1', 'Shift+?'], global: true, run: () => ui().setHelpOpen(true) },
+  {
+    id: 'help.about',
+    label: 'Hakkında (sürüm)',
+    menu: 'help',
+    hint: 'version beta teknodoz',
+    run: () => st().notify(`UGC Blocking Studio ${APP_VERSION} · Teknodoz · Beta (${EARLY_ACCESS})`),
+  },
   { id: 'help.tutorial', label: 'Adım adım eğitim', menu: 'help', hint: 'tutorial başlangıç rehber', run: () => ui().setTutorialStep(0) },
 ];
 

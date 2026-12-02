@@ -180,7 +180,13 @@ button.on kbd { color: var(--accent-ink); border-color: var(--accent); }
 .sheet-row { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-bottom: 1px solid var(--line); }
 .sheet-row dt { overflow: hidden; text-overflow: ellipsis; }
 .sheet-row dd { margin: 0; display: flex; gap: 3px; flex-shrink: 0; }
-.brand { font-weight: 700; letter-spacing: 0.01em; display: flex; align-items: center; gap: 6px; }
+.brand { font-weight: 700; letter-spacing: 0.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.brand-logo { height: 18px; width: auto; display: block; }
+.brand.compact .brand-logo { height: 16px; }
+.beta-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 16px;
+  padding: 0 6px; border-radius: var(--radius-pill); color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent);
+}
 .logo { color: var(--accent); font-size: 16px; }
 .scene-name { width: 160px; }
 .group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -446,3 +452,88 @@ button.danger.wide { background: var(--danger); border-color: var(--danger); col
 .phone-controls .seg button { flex: 1; min-height: 44px; }
 .phone-controls .wide { min-height: 52px; font-size: 16px; }
 .phone-controls select { min-height: 44px; }
+
+/* Phone motion tracking + logs (Medya tab) */
+.motion-panel { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.motion-panel h4 { margin: 6px 0 0; font-size: 12px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.motion-live { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius-sm); padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
+.motion-live-head { display: flex; flex-direction: column; gap: 1px; }
+.motion-logs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.motion-log { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-200); padding: 4px 6px; }
+.motion-log-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.motion-log-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-sub { margin: 6px 0 0; font-size: 12px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.phone-controls .seg button { flex: 1; min-height: 44px; }
+
+/* ---------- Phone layout (≤ 760px): header · one pane · bottom navigation ---------- */
+.m-app {
+  height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+}
+.m-head {
+  display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; min-height: 48px;
+  background: var(--surface-000); border-bottom: 1px solid var(--line);
+}
+.m-scene { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-muted); font-size: 12px; }
+.m-icon { min-width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; font-size: 18px; background: transparent; border-color: transparent; }
+.m-main { position: relative; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.m-main > * { flex: 1; min-height: 0; }
+.m-pane { border-right: 0; }
+.m-side { overflow-y: auto; }
+.m-side .camview-frame { height: min(46vh, 420px) !important; }
+.m-timeline { display: flex; flex-direction: column; min-height: 0; }
+.m-timeline .bottom { flex: 1; border-top: 0; }
+.m-timeline .bottom-tabs { position: static; align-self: flex-end; margin: 6px 8px 0; }
+.m-timeline .tl-toolbar { padding-right: 12px; }
+.m-timeline .tl-help { display: none; }
+.m-main .left { border-right: 0; }
+.m-tabs {
+  display: grid; grid-template-columns: repeat(5, 1fr); background: var(--surface-000); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.m-tab {
+  min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 0; border-radius: 0; background: transparent; color: var(--ink-muted); font-size: 11px; padding: 4px 0;
+}
+.m-tab.on { color: var(--accent-ink); box-shadow: inset 0 2px 0 var(--accent); background: var(--surface-100); }
+.m-fab {
+  position: fixed; right: 16px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 20;
+  width: 56px; height: 56px; border-radius: 50%; padding: 0; font-size: 28px; line-height: 1;
+  background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+.m-sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.5); display: flex; align-items: flex-end; }
+.m-sheet {
+  width: 100%; max-height: 82dvh; display: flex; flex-direction: column; background: var(--surface-100);
+  border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom);
+}
+.m-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px 16px; border-bottom: 1px solid var(--line); }
+.m-sheet-body { overflow-y: auto; padding: 4px 8px 12px; }
+.m-menu-head { width: 100%; min-height: 48px; display: flex; justify-content: space-between; align-items: center; background: transparent; border-color: transparent; font-weight: 600; font-size: 15px; }
+.m-menu-items { display: flex; flex-direction: column; padding: 0 0 8px; }
+.m-menu-items .menu-item { min-height: 44px; font-size: 14px; }
+
+@media (max-width: 760px) {
+  .app { display: block; height: auto; }
+  /* Shift+A add menu and other floating menus become a bottom sheet. */
+  .menu-pop.floating {
+    left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100% !important; max-height: 70dvh; overflow-y: auto;
+    border-radius: 14px 14px 0 0; padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .menu-pop.floating .menu-item { min-height: 44px; font-size: 14px; }
+  .modal-backdrop { padding: 0; align-items: stretch; }
+  .modal, .modal.sheet, .modal.library-modal, .small-modal { width: 100% !important; height: 100dvh !important; max-height: none; border-radius: 0; }
+  .modal-head { flex-wrap: wrap; }
+  .lib-layout { grid-template-columns: 1fr; overflow-y: auto; }
+  .tech-list { max-height: 36dvh; }
+  .search { width: calc(100% - 16px); }
+  .overlay { padding-top: 8px; }
+  .toast { bottom: calc(80px + env(safe-area-inset-bottom)); max-width: calc(100% - 32px); }
+  .tour { left: 8px; right: 8px; width: auto; bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .tl-clip, .tl-media-clip { touch-action: none; }
+  button, select, input:not([type='range']):not([type='checkbox']) { min-height: 40px; }
+  .plan-hud { flex-wrap: wrap; right: 10px; }
+}
+/* Keyboard shortcuts mean nothing on a touch screen. */
+@media (max-width: 760px) {
+  .m-sheet .menu-key, .menu-pop.floating .menu-key { display: none; }
+}

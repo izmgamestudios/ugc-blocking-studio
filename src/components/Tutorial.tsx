@@ -16,8 +16,8 @@ interface Step {
 
 export const TUTORIAL_STEPS: Step[] = [
   {
-    title: 'Hoş geldin',
-    body: 'Bu stüdyo bir previz aracı: çekimden önce setin 2D planında ve low-poly 3D modelinde kamera, ışık ve shot’ları planlarsın. UGC House preset’i açık; S1 setleri (Salon, Mutfak, Flex Studio) Set Bible’daki A/B/C işaretleriyle hazır.',
+    title: 'Hoş geldin — v1.0 Beta',
+    body: 'Teknodoz UGC Blocking Studio erken erişimdesin: özellikler hızla gelişiyor, geri bildirimin yön verir. Bu stüdyo bir previz aracı: çekimden önce setin 2D planında ve low-poly 3D modelinde kamera, ışık ve shot’ları planlarsın. UGC House preset’i açık; S1 setleri (Salon, Mutfak, Flex Studio) Set Bible’daki A/B/C işaretleriyle hazır.',
   },
   {
     title: 'Menüler ve arama',

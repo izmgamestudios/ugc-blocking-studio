@@ -6,6 +6,9 @@ import { Edges, Line } from '@react-three/drei';
 import type { ThreeEvent } from '@react-three/fiber';
 import { useStore } from '../store';
 import { posedCameras } from '../lib/view';
+import { trackedPoses, useTracking, type Track } from '../motion/tracking';
+
+const EMPTY_TRACKS: Record<string, Track> = {};
 import type { CameraEntity, LightEntity, PropEntity, Room } from '../types';
 import { kelvinToHex } from '../lib/kelvin';
 import { aspectRatio, vFovRad } from '../lib/lens';
@@ -291,6 +294,7 @@ export function SceneContent({ editor, sketch }: Look) {
   // Only the editor view draws camera gizmos, so only it re-renders with the playhead.
   const playhead = useStore((s) => (editor ? s.playhead : 0));
   const follow = useStore((s) => s.follow);
+  const tracks = useTracking((s) => (editor ? s.tracks : EMPTY_TRACKS));
   const playing = useStore((s) => editor && !!s.playing);
   const roomsLayer = layerState(scene, ROOMS_LAYER);
   return (
@@ -312,7 +316,7 @@ export function SceneContent({ editor, sketch }: Look) {
         <LightRig key={l.id} l={l} sketch={sketch} editor={editor && isVisible(scene, l)} selected={l.id === selectedId} />
       ))}
       {editor &&
-        posedCameras(scene, playhead, playing || follow === 'shot')
+        posedCameras(scene, playhead, playing || follow === 'shot', trackedPoses(tracks))
           .filter((c) => isVisible(scene, c))
           .map((c) => <CameraGizmo key={c.id} c={c} selected={c.id === selectedId} active={c.id === activeCamId} />)}
     </>

@@ -5,13 +5,19 @@ import type { DataConnection, MediaConnection, Peer as PeerType } from 'peerjs';
 import { useStore } from '../store';
 import { useMedia } from './store';
 import { toggleClipRecording } from './MediaOverlay';
+import { isPoseMsg, useTracking, type PoseMsg } from '../motion/tracking';
+import type { PoseSource } from '../motion/orientation';
 
 /** Messages on the data channel. */
 export type PhoneMsg =
   | { type: 'cameras'; cameras: { id: string; name: string }[] }
   | { type: 'record'; on: boolean }
   | { type: 'recording'; on: boolean }
-  | { type: 'hello'; name: string };
+  | { type: 'hello'; name: string }
+  /** Phone starts/stops driving a scene camera with its gyroscope ('earth') or WebXR ('xr'). */
+  | { type: 'track'; on: boolean; cameraId: string; source: PoseSource }
+  | { type: 'calibrate' }
+  | PoseMsg;
 
 export interface PhoneConn {
   peerId: string;
@@ -90,13 +96,30 @@ export async function startHost(): Promise<string> {
       if (msg?.type === 'hello' && typeof msg.name === 'string') {
         if (!c) conns = [...conns, { peerId: dc.peer, name: msg.name.slice(0, 40) }];
         emit();
-      } else if (msg?.type === 'record' && c?.layerId) {
-        const layer = useMedia.getState().layers.find((l) => l.id === c.layerId);
-        const isOn = useMedia.getState().clipRecording.includes(c.layerId);
-        if (layer && msg.on !== isOn) toggleClipRecording(layer, useStore.getState().playhead);
+      } else if (isPoseMsg(msg)) {
+        useTracking.getState().pose(dc.peer, msg);
+      } else if (msg?.type === 'track') {
+        const camOk = useStore.getState().scene.cameras.some((x) => x.id === msg.cameraId);
+        if (msg.on && camOk && (msg.source === 'earth' || msg.source === 'xr')) {
+          useTracking.getState().start(dc.peer, c?.name ?? 'Telefon', msg.cameraId, msg.source);
+          const camName = useStore.getState().scene.cameras.find((x) => x.id === msg.cameraId)?.name;
+          useStore.getState().notify(`${c?.name ?? 'Telefon'} → ${camName} hareket takibi (${msg.source === 'xr' ? 'AR 6DoF' : 'jiroskop'})`);
+        } else useTracking.getState().stop(dc.peer);
+        sendRecordingState(dc.peer);
+      } else if (msg?.type === 'calibrate') {
+        useTracking.getState().recalibrate(dc.peer);
+      } else if (msg?.type === 'record' && typeof msg.on === 'boolean') {
+        if (c?.layerId) {
+          const layer = useMedia.getState().layers.find((l) => l.id === c.layerId);
+          const isOn = useMedia.getState().clipRecording.includes(c.layerId);
+          if (layer && msg.on !== isOn) toggleClipRecording(layer, useStore.getState().playhead);
+        }
+        if (useTracking.getState().tracks[dc.peer]) useTracking.getState().setRecording(dc.peer, msg.on);
+        sendRecordingState(dc.peer);
       }
     });
     dc.on('close', () => {
+      useTracking.getState().stop(dc.peer);
       dataByPeer.delete(dc.peer);
       conns = conns.filter((x) => x.peerId !== dc.peer);
       emit();
@@ -120,15 +143,22 @@ export async function startHost(): Promise<string> {
     });
   });
 
-  // Tell phones when their clip recording starts/stops (so the phone's button reflects it).
+  // Tell phones when their clip or motion recording starts/stops (so the phone's button reflects it).
   useMedia.subscribe((s, prev) => {
-    if (s.clipRecording === prev.clipRecording) return;
-    for (const c of conns) {
-      if (!c.layerId) continue;
-      dataByPeer.get(c.peerId)?.send({ type: 'recording', on: s.clipRecording.includes(c.layerId) } satisfies PhoneMsg);
-    }
+    if (s.clipRecording !== prev.clipRecording) conns.forEach((c) => sendRecordingState(c.peerId));
+  });
+  useTracking.subscribe((s, prev) => {
+    for (const id of Object.keys(s.tracks)) if (!!s.tracks[id].rec !== !!prev.tracks[id]?.rec) sendRecordingState(id);
   });
   return id;
 }
 
 export const hostId = (): string | null => host?.id ?? null;
+
+/** Recording = a clip of this phone's video or a motion log of its tracking is being written. */
+function sendRecordingState(peerId: string) {
+  const c = conns.find((x) => x.peerId === peerId);
+  const clip = !!c?.layerId && useMedia.getState().clipRecording.includes(c.layerId);
+  const motion = !!useTracking.getState().tracks[peerId]?.rec;
+  dataByPeer.get(peerId)?.send({ type: 'recording', on: clip || motion } satisfies PhoneMsg);
+}

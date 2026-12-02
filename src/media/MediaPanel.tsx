@@ -12,6 +12,7 @@ import { downloadBlob, slug } from '../lib/api';
 import { totalDuration } from '../lib/shots';
 import { fmtTime, isLive } from './sync';
 import type { KeyMode, MaskShape, MediaLayer } from './types';
+import { MotionPanel } from '../motion/MotionPanel';
 
 const KIND_LABEL = { file: 'Dosya', webcam: 'Webcam', phone: 'Telefon' } as const;
 
@@ -119,6 +120,7 @@ export function MediaPanel() {
       </ul>
 
       {sel && <LayerProps l={sel} />}
+      <MotionPanel />
     </div>
   );
 }

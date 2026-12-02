@@ -1,7 +1,7 @@
 {
   "name": "ugc-blocking-studio",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0-beta.1",
   "description": "Low-poly greybox previz: place props, cameras and lights in 2D/3D, plan cinematic shots and export sketch storyboards.",
   "type": "module",
   "scripts": {

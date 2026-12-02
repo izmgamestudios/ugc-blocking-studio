@@ -18,6 +18,8 @@ import { CommandSearch } from './components/CommandSearch';
 import { ShortcutSheet } from './components/ShortcutSheet';
 import { AddMenu } from './components/AddMenu';
 import { TechniqueLibrary } from './components/TechniqueLibrary';
+import { MobileShell } from './components/MobileShell';
+import { useIsMobile } from './components/useIsMobile';
 import { MediaPanel } from './media/MediaPanel';
 import { PhoneModal } from './media/PhoneModal';
 import { Tutorial } from './components/Tutorial';
@@ -98,6 +100,7 @@ export default function App() {
   const storyboardOpen = useStore((s) => s.storyboardOpen);
   const toast = useStore((s) => s.toast);
   const { workspace, toolShelf, sidebar, library, searchOpen, helpOpen, addMenuAt, libraryTab, phoneOpen, sideTab } = useUi();
+  const mobile = useIsMobile();
   useEffect(() => {
     if (tutorialPending()) useUi.getState().setTutorialStep(0);
   }, []);
@@ -114,6 +117,10 @@ export default function App() {
 
   return (
     <div className="app">
+      {mobile ? (
+        <MobileShell timeline={<Bottom />} />
+      ) : (
+        <>
       <MenuBar />
       <Toolbar />
       <main className="workspace" style={{ gridTemplateColumns: cols }} data-workspace={workspace}>
@@ -146,6 +153,8 @@ export default function App() {
       </main>
       <Bottom />
       <StatusBar />
+        </>
+      )}
       {exportOpen && <ExportModal />}
       {storyboardOpen && <StoryboardModal />}
       {searchOpen && <CommandSearch />}
