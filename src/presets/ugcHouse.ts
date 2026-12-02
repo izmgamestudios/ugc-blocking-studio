@@ -1,8 +1,14 @@
 // src/presets/ugcHouse.ts
-// UGC House sample layout (~165 m² incl. balcony). Mirrors the "UGC House — Set Bible" floor plan.
-import type { LightEntity, PropEntity, PropKind, Room, SceneDoc, Vec3, WallHeights } from '../types';
+// UGC House preset. Rooms, camera marks, lenses, heights, shots and the light standard are generated
+// from the Set Bible (data/ugc-house.json). Only prop placement and wall openings live here, because
+// the Set Bible has no prop coordinates or wall data yet.
+import type { AngleLetter, CameraAngle, Room as SetBibleRoom, SprintId, UgcHouse } from '../../data/types';
+import type { CameraEntity, LightEntity, PropEntity, PropKind, Room, SceneDoc, Shot, ShotSize, Vec3, WallHeights } from '../types';
 import { uid } from '../lib/math';
-import { autoAngles, threePoint } from '../lib/auto';
+import { abcShots, detailOfRoom, heroOfRoom, subjectPoint, threePoint } from '../lib/auto';
+import { ACTIVE_SPRINTS, house } from '../lib/house';
+import { distanceForFrame, SHOT_FRAME_HEIGHT } from '../lib/lens';
+import { roomCenter } from '../lib/scene';
 import { CATEGORY_LAYER, PRESET_MAP } from '../lib/library';
 import { DEFAULT_LAYERS } from '../lib/layers';
 
@@ -96,21 +102,78 @@ export function emptyScene(name = 'Yeni sahne'): SceneDoc {
   };
 }
 
-export function createUgcHouse(): SceneDoc {
-  const rooms: Room[] = [
-    room('BL', 'Balkon', [0, 0, 11.64, 1.75], true, { n: 1.1, w: 1.1, e: 1.1, s: 0 }),
-    room('SL', 'Salon', [0, 1.75, 5.45, 4.91], true, { n: 0, e: 0 }),
-    room('YM', 'Yemek', [5.45, 1.75, 2.73, 4.91], true, { n: 0, e: 0, w: 0 }),
-    room('MT', 'Mutfak', [8.18, 1.75, 3.46, 4.91], true, { n: 0, w: 0 }),
-    room('FS', 'Flex Studio', [11.64, 0, 3.63, 3.93]),
-    room('GR', 'Giriş', [11.64, 3.93, 3.63, 2.73]),
-    room('KR', 'Koridor', [0, 6.66, 15.27, 0.98], false, { n: 0, s: 0, e: 0, w: 0 }),
-    room('YT', 'Yatak', [0, 7.64, 4.91, 3.27]),
-    room('VN', 'Vanity', [4.91, 7.64, 3.09, 3.27]),
-    room('CL', 'Çalışma', [8, 7.64, 4, 3.27]),
-    room('PR', 'Prop deposu', [12, 7.64, 1.82, 3.27], false),
-    room('TK', 'Teknik / WC', [13.82, 7.64, 1.45, 3.27], false),
-  ];
+/** Studio-only wall data: sides that are open (0) or low (balcony railing), keyed by Set Bible code. */
+const WALL_OVERRIDES: Record<string, Partial<WallHeights>> = {
+  BL: { n: 1.1, w: 1.1, e: 1.1, s: 0 },
+  SL: { n: 0, e: 0 },
+  YM: { n: 0, e: 0, w: 0 },
+  MT: { n: 0, w: 0 },
+  KR: { n: 0, s: 0, e: 0, w: 0 },
+};
+
+const roomId = (code: string) => `room_${code.toLowerCase()}`;
+
+/** Set Bible rooms become set rooms; utility zones (corridor, prop storage, technical/WC) non-set rooms. */
+export function roomsFromSetBible(data: UgcHouse = house): Room[] {
+  const sets = data.rooms.map((r) => room(r.code, r.name, [r.rect.x, r.rect.y, r.rect.w, r.rect.h], true, WALL_OVERRIDES[r.code]));
+  const utility = data.house.utilityZones.map((z) =>
+    room(z.code, z.name, [z.rect.x, z.rect.y, z.rect.w, z.rect.h], false, WALL_OVERRIDES[z.code]),
+  );
+  return [...sets, ...utility];
+}
+
+/** Height (m) for an angle the Set Bible gives no height for; B-camera eye line. */
+const DEFAULT_CAMERA_HEIGHT_M = 1.2;
+const SHOT_SIZE: Record<AngleLetter, (a: CameraAngle) => ShotSize> = {
+  A: () => 'WS',
+  B: () => 'MS',
+  C: (a) => (a.overhead ? 'OVERHEAD' : 'CU'),
+};
+
+/**
+ * Cameras + shots for one Set Bible room. Non-overhead cameras stand on their floor mark at the
+ * Set Bible height. An overhead camera's mark is where its boom stands; the lens hangs over the
+ * room's detail prop, as the auto tool would place it.
+ */
+export function camerasFromSetBible(doc: SceneDoc, set: SetBibleRoom): { cameras: CameraEntity[]; shots: Shot[] } {
+  const target = doc.rooms.find((r) => r.id === roomId(set.code));
+  if (!target || set.angles.length !== 3) return { cameras: [], shots: [] };
+  const hero = heroOfRoom(doc, target);
+  const detail = detailOfRoom(doc, target) ?? hero;
+  const subj: Vec3 = hero ? subjectPoint(hero) : roomCenter(target, 0.9);
+  const dSubj: Vec3 = detail ? subjectPoint(detail) : subj;
+
+  const cameras = set.angles.map((a): CameraEntity => {
+    const lookAt = a.letter === 'C' ? dSubj : subj;
+    let position: Vec3;
+    if (a.overhead) {
+      const lift = distanceForFrame(SHOT_FRAME_HEIGHT.OVERHEAD, a.lensMm35Equiv, '9:16');
+      position = [dSubj[0], Math.min(doc.settings.wallHeight - 0.15, dSubj[1] + lift), dSubj[2] + 0.06];
+    } else {
+      position = [a.floorMark.x, (a.heightCm ?? DEFAULT_CAMERA_HEIGHT_M * 100) / 100, a.floorMark.y];
+    }
+    return {
+      id: uid('cam'),
+      type: 'camera',
+      name: a.id,
+      position,
+      target: lookAt,
+      focalMm: a.lensMm35Equiv,
+      aspect: '9:16',
+      roomId: target.id,
+      auto: true,
+    };
+  }) as [CameraEntity, CameraEntity, CameraEntity];
+
+  const camB = cameras[1];
+  const distB = Math.hypot(camB.position[0] - subj[0], camB.position[2] - subj[2]);
+  const shots = abcShots(target, cameras, Number(Math.min(0.5, distB * 0.35).toFixed(2)), SHOT_SIZE.C(set.angles[2]));
+  return { cameras, shots };
+}
+
+export function createUgcHouse(sprints: readonly SprintId[] = ACTIVE_SPRINTS, data: UgcHouse = house): SceneDoc {
+  const rooms = roomsFromSetBible(data);
+  const { kelvin } = data.lightStandard;
 
   const props: PropEntity[] = [
     // Salon
@@ -191,12 +254,13 @@ export function createUgcHouse(): SceneDoc {
     lights,
     shots: [],
     layers: DEFAULT_LAYERS.map((l) => ({ ...l })),
-    settings: { houseKelvin: 4300, practicalKelvin: 2700, wallHeight: H, snap: 0.05 },
+    settings: { houseKelvin: kelvin.key, practicalKelvin: kelvin.practical, wallHeight: H, snap: 0.05 },
     updatedAt: new Date().toISOString(),
   };
 
-  for (const id of ['room_sl', 'room_mt', 'room_fs']) {
-    const r = autoAngles(doc, id);
+  // Timeline order follows the Set Bible room order.
+  for (const set of data.rooms.filter((r) => sprints.includes(r.mvpSprint))) {
+    const r = camerasFromSetBible(doc, set);
     doc = { ...doc, cameras: [...doc.cameras, ...r.cameras], shots: [...doc.shots, ...r.shots] };
     const b = r.cameras[1];
     if (b) doc = { ...doc, lights: [...doc.lights, ...threePoint(doc, b)] };

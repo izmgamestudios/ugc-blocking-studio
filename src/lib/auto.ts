@@ -39,6 +39,50 @@ function blocked(doc: SceneDoc, p: Vec3, pad = 0.15): boolean {
   });
 }
 
+/**
+ * Standard A/B/C coverage shots for a room: A establishing (static), B creator/product (dolly-in),
+ * C detail. Shared by the auto tool and the Set Bible preset so both read the same on the timeline.
+ */
+export function abcShots(
+  room: Room,
+  [camA, camB, camC]: [CameraEntity, CameraEntity, CameraEntity],
+  dollyAmountB: number,
+  sizeC: ShotSize,
+): Shot[] {
+  return [
+    {
+      id: uid('shot'),
+      cameraId: camA.id,
+      title: `${room.name} — establishing`,
+      size: 'WS',
+      move: 'static',
+      amount: 0,
+      duration: 3,
+      notes: 'Mekânı tanıt; ürün kadrajda küçük ama okunur.',
+    },
+    {
+      id: uid('shot'),
+      cameraId: camB.id,
+      title: `${room.name} — creator / ürün anlatımı`,
+      size: 'MS',
+      move: 'dolly-in',
+      amount: dollyAmountB,
+      duration: 5,
+      notes: 'Hook ilk 2 sn. Göz hizası, 1/3 kuralı.',
+    },
+    {
+      id: uid('shot'),
+      cameraId: camC.id,
+      title: `${room.name} — detay / eller`,
+      size: sizeC,
+      move: 'static',
+      amount: 0,
+      duration: 3,
+      notes: 'Ürün etiketi ve doku net; arka plan sade.',
+    },
+  ];
+}
+
 /** Auto A/B/C coverage for a room: A wide establishing, B medium on hero, C overhead detail. */
 export function autoAngles(doc: SceneDoc, roomId: string): { cameras: CameraEntity[]; shots: Shot[] } {
   const room = doc.rooms.find((r) => r.id === roomId);
@@ -82,38 +126,7 @@ export function autoAngles(doc: SceneDoc, roomId: string): { cameras: CameraEnti
   const camB = mk('B', posB, subj, 35);
   const camC = mk('C', posC, dSubj, 50);
 
-  const shots: Shot[] = [
-    {
-      id: uid('shot'),
-      cameraId: camA.id,
-      title: `${room.name} — establishing`,
-      size: 'WS',
-      move: 'static',
-      amount: 0,
-      duration: 3,
-      notes: 'Mekânı tanıt; ürün kadrajda küçük ama okunur.',
-    },
-    {
-      id: uid('shot'),
-      cameraId: camB.id,
-      title: `${room.name} — creator / ürün anlatımı`,
-      size: 'MS',
-      move: 'dolly-in',
-      amount: Number(Math.min(0.5, dB * 0.35).toFixed(2)),
-      duration: 5,
-      notes: 'Hook ilk 2 sn. Göz hizası, 1/3 kuralı.',
-    },
-    {
-      id: uid('shot'),
-      cameraId: camC.id,
-      title: `${room.name} — detay / eller`,
-      size: 'OVERHEAD',
-      move: 'static',
-      amount: 0,
-      duration: 3,
-      notes: 'Ürün etiketi ve doku net; arka plan sade.',
-    },
-  ];
+  const shots = abcShots(room, [camA, camB, camC], Number(Math.min(0.5, dB * 0.35).toFixed(2)), 'OVERHEAD');
   return { cameras: [camA, camB, camC], shots };
 }
 
