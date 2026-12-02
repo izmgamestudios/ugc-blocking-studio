@@ -2,7 +2,7 @@
 // Phone page (opened from the studio's QR): pick a camera, pick the scene camera, stream, record.
 import { useEffect, useRef, useState } from 'react';
 import type { DataConnection, MediaConnection, Peer as PeerType } from 'peerjs';
-import type { PhoneMsg } from './phone';
+import { peerOptions, type PhoneMsg } from './phone';
 
 type Facing = 'environment' | 'user';
 
@@ -48,7 +48,7 @@ export function PhoneCam({ hostId }: { hostId: string }) {
     let peer: PeerType | null = null;
     (async () => {
       const { Peer } = await import('peerjs');
-      peer = new Peer({ debug: 0 });
+      peer = new Peer(peerOptions());
       peerRef.current = peer;
       peer.on('open', () => {
         const dc = peer!.connect(hostId, { reliable: true });

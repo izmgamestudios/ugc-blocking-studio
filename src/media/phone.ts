@@ -20,6 +20,22 @@ export interface PhoneConn {
   cameraId?: string;
 }
 
+/**
+ * Signaling server. Default: the free public PeerJS server. Set VITE_PEER_HOST (+ VITE_PEER_PORT,
+ * VITE_PEER_PATH, VITE_PEER_SECURE) at build time to use a self-hosted `peer` server instead.
+ */
+export function peerOptions(env: Record<string, string | undefined> = import.meta.env): Record<string, unknown> {
+  const host = env.VITE_PEER_HOST;
+  if (!host) return { debug: 0 };
+  return {
+    debug: 0,
+    host,
+    port: Number(env.VITE_PEER_PORT ?? 443),
+    path: env.VITE_PEER_PATH ?? '/',
+    secure: (env.VITE_PEER_SECURE ?? 'true') !== 'false',
+  };
+}
+
 /** Peer ids are prefixed so the studio never answers an unrelated PeerJS client. */
 export const PEER_PREFIX = 'ugcbs-';
 
@@ -58,7 +74,7 @@ export async function startHost(): Promise<string> {
   if (host) return host.id;
   const { Peer } = await import('peerjs');
   const id = newPeerId();
-  const peer = new Peer(id, { debug: 0 });
+  const peer = new Peer(id, peerOptions());
   await new Promise<void>((resolve, reject) => {
     peer.once('open', () => resolve());
     peer.once('error', (e) => reject(e));

@@ -1,6 +1,6 @@
 // src/media/phone.test.ts
 import { describe, expect, it } from 'vitest';
-import { newPeerId, parsePhoneHash, phoneUrl, PEER_PREFIX } from './phone';
+import { newPeerId, parsePhoneHash, peerOptions, phoneUrl, PEER_PREFIX } from './phone';
 
 describe('phone QR link', () => {
   it('creates unguessable, prefixed peer ids', () => {
@@ -22,3 +22,21 @@ describe('phone QR link', () => {
     expect(parsePhoneHash('')).toBeNull();
   });
 });
+
+describe('signaling server config', () => {
+  it('uses the public PeerJS server by default', () => {
+    expect(peerOptions({})).toEqual({ debug: 0 });
+  });
+
+  it('switches to a self-hosted server from VITE_PEER_* variables', () => {
+    expect(peerOptions({ VITE_PEER_HOST: 'peer.example.org', VITE_PEER_PATH: '/signal' })).toEqual({
+      debug: 0,
+      host: 'peer.example.org',
+      port: 443,
+      path: '/signal',
+      secure: true,
+    });
+    expect(peerOptions({ VITE_PEER_HOST: '127.0.0.1', VITE_PEER_PORT: '9000', VITE_PEER_SECURE: 'false' }).secure).toBe(false);
+  });
+});
+
