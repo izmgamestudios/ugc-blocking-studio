@@ -10,6 +10,7 @@ import { SceneContent } from './SceneContent';
 import { aspectCss, aspectRatio, vFovDeg } from '../lib/lens';
 import { captureApi, captureFrame } from '../lib/capture';
 import { cameraRollRad } from '../lib/moves';
+import { MediaOverlay } from '../media/MediaOverlay';
 import { currentView } from '../lib/view';
 import { downloadBlob, slug } from '../lib/api';
 import { hasKeys, shortTitle } from '../lib/shots';
@@ -126,12 +127,14 @@ export function CameraView() {
         </div>
       </div>
       <div className="camview-frame" style={{ aspectRatio: aspectCss(cam.aspect), ...(portrait ? { height: '42vh' } : { width: '100%' }) }}>
-        <Canvas shadows dpr={[1, 2]} gl={{ antialias: true }}>
+        {/* preserveDrawingBuffer: the composite recorder copies this canvas every frame. */}
+        <Canvas shadows dpr={[1, 2]} gl={{ antialias: true, preserveDrawingBuffer: true }}>
           <color attach="background" args={[sketch ? PAPER : GREYBOX.cameraBg]} />
           <ViewCam />
           <SceneContent editor={false} sketch={sketch} />
           <CaptureBridge />
         </Canvas>
+        <MediaOverlay />
         {guides && (
           <div className="guides" aria-hidden="true">
             <div className="thirds" />

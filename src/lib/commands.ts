@@ -9,6 +9,7 @@ import { shotAt, shotStart, totalDuration } from './shots';
 import { exportJson, loadPreset, newScene, pickImportFile, save } from './fileActions';
 import { cite, TECHNIQUES } from './techniques';
 import { TEMPLATES } from './templates';
+import { addWebcam } from '../media/store';
 
 export type MenuId = 'file' | 'edit' | 'add' | 'object' | 'view' | 'playback' | 'shoot' | 'render' | 'help';
 
@@ -117,6 +118,29 @@ export const COMMANDS: Command[] = [
   { id: 'add.fill', label: 'Fill ışık', menu: 'add', group: 'rig', hint: 'light', run: () => st().addLight('fill') },
   { id: 'add.back', label: 'Back ışık', menu: 'add', group: 'rig', hint: 'light rim', run: () => st().addLight('back') },
   { id: 'add.practical', label: 'Practical', menu: 'add', group: 'rig', hint: 'lamba light 2700', run: () => st().addLight('practical') },
+  {
+    id: 'add.media',
+    label: 'Video / görsel katmanı…',
+    menu: 'add',
+    group: 'media',
+    hint: 'medya dosya klip mp4 resim',
+    run: () => {
+      ui().setSideTab('media');
+      requestAnimationFrame(() => document.getElementById('media-file-input')?.click());
+    },
+  },
+  {
+    id: 'add.webcam',
+    label: 'Webcam katmanı',
+    menu: 'add',
+    group: 'media',
+    hint: 'kamera canlı',
+    run: () => {
+      ui().setSideTab('media');
+      void addWebcam().catch(() => st().notify('Kamera açılamadı (HTTPS ve izin gerekli).'));
+    },
+  },
+  { id: 'add.phone', label: 'Telefon kamerası (QR)…', menu: 'add', group: 'media', hint: 'mobil qr canlı yayın', run: () => ui().setPhoneOpen(true) },
   { id: 'add.shot', label: 'Shot (seçili kamera)', menu: 'add', group: 'shot', run: () => st().addShot(selectedCamera()?.id), enabled: () => !!selectedCamera() },
 
   // Nesne
@@ -133,6 +157,15 @@ export const COMMANDS: Command[] = [
   // Görünüm
   { id: 'view.toolShelf', label: 'Araç rafı', menu: 'view', keys: ['T'], run: () => ui().toggle('toolShelf'), checked: () => ui().toolShelf },
   { id: 'view.sidebar', label: 'Yan panel (kamera + özellikler)', menu: 'view', keys: ['N'], run: () => ui().toggle('sidebar'), checked: () => ui().sidebar },
+  {
+    id: 'view.media',
+    label: 'Yan panel: Medya / Özellikler',
+    menu: 'view',
+    keys: ['M'],
+    hint: 'medya katman video',
+    run: () => ui().setSideTab(ui().sideTab === 'media' ? 'props' : 'media'),
+    checked: () => ui().sidebar && ui().sideTab === 'media',
+  },
   { id: 'view.library', label: 'Kütüphane / katmanlar', menu: 'view', keys: ['Shift+T'], run: () => ui().toggle('library'), checked: () => ui().library },
   { id: 'view.layout', label: 'Workspace: Layout', menu: 'view', group: 'ws', keys: ['Numpad5'], run: () => ui().setWorkspace('layout'), checked: () => ui().workspace === 'layout' },
   { id: 'view.plan', label: 'Workspace: Plan (üstten)', menu: 'view', group: 'ws', keys: ['Numpad7', '7'], run: () => ui().setWorkspace('plan'), checked: () => ui().workspace === 'plan' },
@@ -200,6 +233,16 @@ export const COMMANDS: Command[] = [
   // Render
   { id: 'render.png', label: 'Kare → PNG', menu: 'render', keys: ['F12'], global: true, run: () => ui().capturePng() },
   { id: 'render.mp4', label: 'Animasyon → MP4…', menu: 'render', keys: ['Ctrl+F12'], global: true, run: () => st().setExportOpen(true), enabled: hasShots },
+  {
+    id: 'render.composite',
+    label: 'Kompozit kayıt (3D + medya)…',
+    menu: 'render',
+    hint: 'webm video kayıt green screen',
+    run: () => {
+      ui().setSideTab('media');
+      st().notify('Medya panelinde “● Kompozit kayıt” ile başlat.');
+    },
+  },
   { id: 'render.storyboard', label: 'Storyboard…', menu: 'render', keys: ['Shift+F12'], global: true, run: () => st().setStoryboardOpen(true), enabled: hasShots },
 
   // Yardım

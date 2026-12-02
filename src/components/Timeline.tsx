@@ -3,6 +3,9 @@
 import { useRef, useState } from 'react';
 import { useStore } from '../store';
 import type { Shot } from '../types';
+import { useMedia } from '../media/store';
+import { isLive } from '../media/sync';
+import { useUi } from '../ui';
 import { hasKeys, shortTitle, shotStart, sortKeys, totalDuration, trimShot } from '../lib/shots';
 import { CLIP_COLORS } from '../lib/theme';
 
@@ -169,12 +172,64 @@ export function Timeline() {
             })}
             {!scene.shots.length && <div className="muted tl-empty">Timeline boş — kamera seçip “+ Shot” ya da bir oda için “Oto shot”.</div>}
           </div>
+          <MediaTracks pps={pps} width={width} />
           <div className="tl-playhead" style={{ left: playhead * pps }} />
         </div>
       </div>
       <div className="muted small tl-help">
         Klip kenarlarını sürükle: kırp/uzat · Boşluk: oynat · B: böl · K: keyframe (kamerayı 2D/3D'de taşı → playhead'i kaydır → K) · ◆ tık: kareye git, Shift+tık: sil
       </div>
+    </div>
+  );
+}
+
+/** One row per media layer (front layer on top): drag a file clip to move its start; click selects it. */
+function MediaTracks({ pps, width }: { pps: number; width: number }) {
+  const layers = useMedia((s) => s.layers);
+  const selected = useMedia((s) => s.selectedLayerId);
+  const cameras = useStore((s) => s.scene.cameras);
+  const drag = useRef<{ id: string; x0: number; start0: number } | null>(null);
+  if (!layers.length) return null;
+  const pick = (id: string) => {
+    useMedia.getState().select(id);
+    useUi.getState().setSideTab('media');
+  };
+  return (
+    <div className="tl-media" aria-label="Medya katmanları">
+      {[...layers].reverse().map((l) => {
+        const live = isLive(l);
+        const cam = cameras.find((c) => c.id === l.cameraId)?.name;
+        return (
+          <div key={l.id} className="tl-media-row">
+            <div
+              className={`tl-media-clip ${live ? 'live' : ''} ${l.id === selected ? 'active' : ''} ${l.visible ? '' : 'off'}`}
+              style={live ? { left: 0, width } : { left: l.start * pps, width: Math.max(6, l.duration * pps) }}
+              title={`${l.name}${cam ? ` · ${cam}` : ''}`}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                pick(l.id);
+                if (live || e.button !== 0) return;
+                drag.current = { id: l.id, x0: e.clientX, start0: l.start };
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }}
+              onPointerMove={(e) => {
+                const d = drag.current;
+                if (!d) return;
+                const start = Math.max(0, Math.round((d.start0 + (e.clientX - d.x0) / pps) * 20) / 20);
+                useMedia.getState().update(d.id, { start });
+              }}
+              onPointerUp={() => (drag.current = null)}
+            >
+              <span className="tl-title">{live ? '● CANLI · ' : ''}{l.name}</span>
+              <span className="tl-sub">
+                {cam ?? 'tüm kameralar'}
+                {l.key.mode === 'chroma' ? ' · green' : l.key.mode === 'segment' ? ' · AI arka plan' : ''}
+                {l.mask.shape !== 'none' ? ' · maske' : ''}
+              </span>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

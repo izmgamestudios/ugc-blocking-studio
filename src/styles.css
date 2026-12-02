@@ -325,7 +325,7 @@ button.on-ic { color: var(--accent); }
 .tl-toolbar .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
 .tl-zoom { display: flex; align-items: center; gap: 6px; }
 .tl-zoom input { width: 110px; }
-.tl-scroll { position: relative; overflow-x: auto; overflow-y: hidden; flex: 1; min-height: 0; cursor: text; user-select: none; touch-action: none; }
+.tl-scroll { position: relative; overflow-x: auto; overflow-y: auto; flex: 1; min-height: 0; cursor: text; user-select: none; touch-action: none; }
 .tl-inner { position: relative; height: 100%; min-height: 120px; }
 .tl-ruler { position: relative; height: 22px; border-bottom: 1px solid var(--line); }
 .tl-tick { position: absolute; top: 0; height: 22px; border-left: 1px solid #3f434a; padding-left: 3px; font-size: 10px; color: var(--ink-muted); }
@@ -405,3 +405,44 @@ button.on-ic { color: var(--accent); }
   .lib-layout { grid-template-columns: 1fr; }
   .tour { bottom: 16px; }
 }
+
+/* Media layers */
+.media-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.camview-frame .guides { z-index: 2; }
+.side-tabs { display: flex; padding: 8px 10px 0; }
+.side-tabs button { flex: 1; }
+.media-panel .btns button { flex: 1 1 auto; }
+.media-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.media-row { display: flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-200); padding: 2px; }
+.media-row.sel { border-color: var(--accent); background: var(--accent-soft); }
+.media-row.hidden { opacity: 0.55; }
+.media-name { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; padding: 2px 6px; }
+.media-name span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.danger:not(.primary) { color: var(--danger); }
+button.danger.wide { background: var(--danger); border-color: var(--danger); color: var(--on-accent); font-weight: 600; }
+.media-props { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.media-props h4 { margin: 6px 0 0; font-size: 12px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.media-props input[type='color'] { width: 100%; height: 28px; padding: 2px; }
+.tl-media { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+.tl-media-row { position: relative; height: 32px; }
+.tl-media-clip {
+  position: absolute; top: 0; height: 32px; border-radius: var(--radius-sm); padding: 2px 8px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; font-size: 11px; color: var(--ink);
+  background: var(--surface-hover); border: 1px solid var(--line-strong); cursor: grab;
+}
+.tl-media-clip.live { background: repeating-linear-gradient(135deg, var(--surface-200) 0 10px, var(--surface-hover) 10px 20px); cursor: pointer; }
+.tl-media-clip.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tl-media-clip.off { opacity: 0.5; }
+
+/* Phone camera page + QR dialog */
+.phone-body { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.phone-body .qr { align-self: center; border-radius: var(--radius-md); background: #fff; padding: 8px; }
+.phone-body ol { padding-left: 18px; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.phone { min-height: 100vh; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 24px; background: var(--surface-000); }
+.phone-head { display: flex; flex-direction: column; gap: 2px; }
+.phone-preview { width: 100%; max-height: 62vh; aspect-ratio: 9 / 16; object-fit: cover; background: #000; border-radius: var(--radius-md); border: 1px solid var(--line); }
+.phone-preview.mirror { transform: scaleX(-1); }
+.phone-controls { display: flex; flex-direction: column; gap: 10px; }
+.phone-controls .seg button { flex: 1; min-height: 44px; }
+.phone-controls .wide { min-height: 52px; font-size: 16px; }
+.phone-controls select { min-height: 44px; }
