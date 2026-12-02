@@ -35,7 +35,7 @@ Low-poly **greybox previz** for UGC / short-form shoots. Place props, cameras an
 | **Templates** | Çekim → Şablon: Hook → Demo → CTA, Ürün reveal, Zoom In'e Kesme, Set turu, Rutin montajı — a new camera plus a shot sequence in any set. |
 | **Media layers** | Sidebar → Medya (`M`): video/image files, webcam and phones (QR) as layers over the camera view. Stack video over video, opacity / position / scale / mirror, bind a layer to a scene camera, rectangle or ellipse masks (feather, invert), green screen (chroma key with spill suppression) and AI background removal. Clips follow the timeline (seek while scrubbing, drift-corrected playback); media tracks show under the shots. Composite recording (3D + layers + audio) to WebM; any live layer can be recorded into a clip at the playhead. Media is session-only, never written to the scene JSON. |
 | **Phone camera (QR)** | Ekle → Telefon kamerası: scan the QR, pick front/back and the scene camera (e.g. `MT-B`) on the phone, press Yayınla; the phone's ● records into the studio timeline. |
-| **Tutorial** | 10-step guided tour, opens on first visit; Yardım → Adım adım eğitim. |
+| **Tutorial** | 11-step guided tour, opens on first visit; Yardım → Adım adım eğitim. |
 
 Key shortcuts: `G`/`R`/`S` move/rotate/scale · `X` delete · `Shift+D` duplicate · `Alt+A` deselect · `O` draw room · `Q`/`E` ±15° · `Space` play · `←`/`→` frame · `↑`/`↓` shot · `B` split · `K`/`I` keyframe · `Ctrl+J` merge · `Numpad7`/`Numpad3` plan/3D · `Home` fit · `Alt+Z` cutaway · `F12` PNG · `Ctrl+F12` MP4 · `Shift+F12` storyboard · `Ctrl+Z` / `Ctrl+Shift+Z`. Full list: `F1` (generated from `src/lib/commands.ts`).
 
