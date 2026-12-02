@@ -20,5 +20,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // styles.test.ts reads src/styles.css via ?raw; without this Vitest stubs CSS as empty.
+    css: true,
   },
 });

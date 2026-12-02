@@ -50,6 +50,21 @@ describe('ugc-house.json integrity', () => {
       expect(r.rect.y + r.rect.h).toBeLessThanOrEqual(h + 0.02);
     }
   });
+
+  // Rooms and utility zones tile the plan; any overlap doubles walls in the 3D greybox.
+  it('has no overlapping rooms or utility zones', () => {
+    const all = [...house.rooms, ...house.house.utilityZones];
+    const EPS = 0.005;
+    for (let i = 0; i < all.length; i++) {
+      for (let j = i + 1; j < all.length; j++) {
+        const a = all[i].rect;
+        const b = all[j].rect;
+        const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+        const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        expect(ox > EPS && oy > EPS, `${all[i].code} overlaps ${all[j].code}`).toBe(false);
+      }
+    }
+  });
 });
 
 describe('MVP scope', () => {
