@@ -94,7 +94,7 @@ export function MenuBar() {
             </button>
             {open === m.id && (
               <div className="menu-pop" role="menu" aria-label={m.label} data-menu={m.id}>
-                <MenuItems commands={COMMANDS.filter((c) => c.menu === m.id)} onRun={run} />
+                <MenuItems commands={COMMANDS.filter((c) => c.menu === m.id && !c.hidden)} onRun={run} />
                 {m.id === 'file' && online && remote.length > 0 && (
                   <>
                     <div className="menu-sep" role="separator" />

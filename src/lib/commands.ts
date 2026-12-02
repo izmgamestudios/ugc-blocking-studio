@@ -7,8 +7,10 @@ import { toRad } from './math';
 import { findEntity } from './scene';
 import { shotAt, shotStart, totalDuration } from './shots';
 import { exportJson, loadPreset, newScene, pickImportFile, save } from './fileActions';
+import { cite, TECHNIQUES } from './techniques';
+import { TEMPLATES } from './templates';
 
-export type MenuId = 'file' | 'edit' | 'add' | 'object' | 'view' | 'playback' | 'render' | 'help';
+export type MenuId = 'file' | 'edit' | 'add' | 'object' | 'view' | 'playback' | 'shoot' | 'render' | 'help';
 
 export const MENUS: { id: MenuId; label: string }[] = [
   { id: 'file', label: 'Dosya' },
@@ -17,6 +19,7 @@ export const MENUS: { id: MenuId; label: string }[] = [
   { id: 'object', label: 'Nesne' },
   { id: 'view', label: 'Görünüm' },
   { id: 'playback', label: 'Oynatma' },
+  { id: 'shoot', label: 'Çekim' },
   { id: 'render', label: 'Render' },
   { id: 'help', label: 'Yardım' },
 ];
@@ -37,6 +40,8 @@ export interface Command {
   enabled?: () => boolean;
   /** Toggle state, drawn as a check mark in menus. */
   checked?: () => boolean;
+  /** Reachable from F3 search only (keeps long lists out of menus). */
+  hidden?: boolean;
 }
 
 const st = () => useStore.getState();
@@ -170,6 +175,28 @@ export const COMMANDS: Command[] = [
   },
   { id: 'play.keyframe', label: 'Keyframe ekle', menu: 'playback', group: 'clip', keys: ['K', 'I'], run: () => st().addKeyframe(), enabled: hasShots },
 
+  // Çekim: technique library + templates
+  { id: 'shoot.library', label: 'Teknik kütüphanesi…', menu: 'shoot', keys: ['L'], hint: 'vineyard çekim teknikleri', run: () => ui().openLibrary('techniques') },
+  { id: 'shoot.templates', label: 'Şablonlar…', menu: 'shoot', hint: 'template sekans', run: () => ui().openLibrary('templates') },
+  ...TEMPLATES.map((t): Command => ({
+    id: `template.${t.id}`,
+    label: `Şablon: ${t.name}`,
+    menu: 'shoot',
+    group: 'templates',
+    hint: t.description,
+    run: () => st().applyTemplate(t.id),
+  })),
+  ...TECHNIQUES.filter((t) => t.recipe).map((t): Command => ({
+    id: `technique.${t.id}`,
+    label: `Teknik: ${t.name}`,
+    menu: 'shoot',
+    hidden: true,
+    hint: `${t.aka ?? ''} ${t.chapter} ${cite(t)}`,
+    run: () => st().applyTechnique(t.id),
+    enabled: () => st().scene.cameras.length > 0,
+  })),
+  { id: 'shoot.sources', label: 'Kaynakça', menu: 'shoot', group: 'src', hint: 'atıf referans bibliography', run: () => ui().openLibrary('sources') },
+
   // Render
   { id: 'render.png', label: 'Kare → PNG', menu: 'render', keys: ['F12'], global: true, run: () => ui().capturePng() },
   { id: 'render.mp4', label: 'Animasyon → MP4…', menu: 'render', keys: ['Ctrl+F12'], global: true, run: () => st().setExportOpen(true), enabled: hasShots },
@@ -177,6 +204,7 @@ export const COMMANDS: Command[] = [
 
   // Yardım
   { id: 'help.shortcuts', label: 'Klavye kısayolları', menu: 'help', keys: ['F1', 'Shift+?'], global: true, run: () => ui().setHelpOpen(true) },
+  { id: 'help.tutorial', label: 'Adım adım eğitim', menu: 'help', hint: 'tutorial başlangıç rehber', run: () => ui().setTutorialStep(0) },
 ];
 
 export const COMMAND_MAP: Record<string, Command> = Object.fromEntries(COMMANDS.map((c) => [c.id, c]));

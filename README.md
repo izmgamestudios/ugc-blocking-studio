@@ -23,7 +23,20 @@ Low-poly **greybox previz** for UGC / short-form shoots. Place props, cameras an
 | **Storyboard** | One click → sheet with top-down plan + numbered cameras, shot table and rendered frames (sketch or grey, start or end frame) with move arrows. Export **PNG** + **scene JSON**. |
 | **Persistence** | Autosave to localStorage, `Kaydet` → Node API (`data/scenes/<id>.json`), JSON import/export. Undo/redo (80 steps). |
 
-Shortcuts: `G` move · `R` rotate · `S` scale · `O` draw room · `Q`/`E` ±15° · `Space` play · `B` split · `K` keyframe · `Ctrl+D` duplicate · `Del` delete · `Ctrl+Z` / `Ctrl+Y` · `Esc` deselect.
+## Editor (Blender-style)
+
+| Area | What you get |
+|---|---|
+| **Menu bar** | Dosya · Düzenle · Ekle · Nesne · Görünüm · Oynatma · Çekim · Render · Yardım, with shortcut hints and check marks; workspace tabs Layout / Plan / 3D. |
+| **Panels** | Tool shelf `T`, sidebar (camera view + properties) `N`, library / layers `Shift+T`; `Ctrl+Space` maximizes the pane under the pointer. Panel state is remembered per browser. |
+| **Search & add** | `F3` command search (Turkish-diacritic tolerant: `isik` finds `ışık`), `Shift+A` add menu at the pointer, `F1` shortcut sheet. |
+| **Status bar** | Context key hints, selection, scene stats. |
+| **Technique library** | `L`: 48 camera techniques from Vineyard's *Sinemada Çekim Teknikleri* with page references; 25 of them build a keyframed shot on the selected camera in one click. |
+| **Templates** | Çekim → Şablon: Hook → Demo → CTA, Ürün reveal, Zoom In'e Kesme, Set turu, Rutin montajı — a new camera plus a shot sequence in any set. |
+| **Tutorial** | 10-step guided tour, opens on first visit; Yardım → Adım adım eğitim. |
+
+Key shortcuts: `G`/`R`/`S` move/rotate/scale · `X` delete · `Shift+D` duplicate · `Alt+A` deselect · `O` draw room · `Q`/`E` ±15° · `Space` play · `←`/`→` frame · `↑`/`↓` shot · `B` split · `K`/`I` keyframe · `Ctrl+J` merge · `Numpad7`/`Numpad3` plan/3D · `Home` fit · `Alt+Z` cutaway · `F12` PNG · `Ctrl+F12` MP4 · `Shift+F12` storyboard · `Ctrl+Z` / `Ctrl+Shift+Z`. Full list: `F1` (generated from `src/lib/commands.ts`).
+
 
 ## Stack
 
@@ -54,6 +67,10 @@ The physical house the studio plans is described in `data/ugc-house.json` (sourc
 - **Angle system:** `A` wide / 150 cm / 24 mm · `B` medium / 120 cm / 35 mm · `C` detail or overhead / 50 mm
 - **Light:** key/fill 4300K, practicals 2700K, camera WB manual 4300K, 9:16, 4K/30 fps
 - `floorMark` positions are approximate (±0.3 m) until confirmed against real measurements (sprint S0).
+
+## Sources
+
+Camera technique names and page numbers follow Vineyard, J. (2010). *Sinemada Çekim Teknikleri* (G. Rızaoğlu, Trans.). İstanbul Organizasyon. Descriptions are paraphrased. Full bibliography: [`docs/KAYNAKCA.md`](docs/KAYNAKCA.md).
 
 ## Design system
 

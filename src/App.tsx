@@ -17,7 +17,9 @@ import { StatusBar } from './components/StatusBar';
 import { CommandSearch } from './components/CommandSearch';
 import { ShortcutSheet } from './components/ShortcutSheet';
 import { AddMenu } from './components/AddMenu';
-import { useUi, type PaneId } from './ui';
+import { TechniqueLibrary } from './components/TechniqueLibrary';
+import { Tutorial } from './components/Tutorial';
+import { tutorialPending, useUi, type PaneId } from './ui';
 import { COMMANDS, runCommand } from './lib/commands';
 import { isTypingTarget, matches, parseShortcut } from './lib/shortcuts';
 
@@ -29,7 +31,7 @@ function useShortcuts() {
     const onKey = (e: KeyboardEvent) => {
       const st = useStore.getState();
       const ui = useUi.getState();
-      if (st.storyboardOpen || st.exportOpen || ui.searchOpen || ui.helpOpen || ui.addMenuAt) return;
+      if (st.storyboardOpen || st.exportOpen || ui.searchOpen || ui.helpOpen || ui.addMenuAt || ui.libraryTab) return;
       if (e.repeat && !e.key.startsWith('Arrow')) return;
       const typing = isTypingTarget(e.target);
       if (typing && e.key === 'Escape') {
@@ -93,7 +95,10 @@ export default function App() {
   const exportOpen = useStore((s) => s.exportOpen);
   const storyboardOpen = useStore((s) => s.storyboardOpen);
   const toast = useStore((s) => s.toast);
-  const { workspace, toolShelf, sidebar, library, searchOpen, helpOpen, addMenuAt } = useUi();
+  const { workspace, toolShelf, sidebar, library, searchOpen, helpOpen, addMenuAt, libraryTab } = useUi();
+  useEffect(() => {
+    if (tutorialPending()) useUi.getState().setTutorialStep(0);
+  }, []);
   const showPlan = workspace !== '3d';
   const show3d = workspace !== 'plan';
   const cols = [
@@ -140,6 +145,8 @@ export default function App() {
       {searchOpen && <CommandSearch />}
       {helpOpen && <ShortcutSheet />}
       {addMenuAt && <AddMenu />}
+      {libraryTab && <TechniqueLibrary />}
+      <Tutorial />
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );

@@ -23,6 +23,8 @@ import { PRESET_MAP } from './lib/library';
 import { DEFAULT_PROP_LAYER, getLayers, isEditable, SYSTEM_LAYERS } from './lib/layers';
 import { lib } from './presets/ugcHouse';
 import type { FollowMode } from './lib/view';
+import { buildTemplate, TEMPLATE_MAP, techniqueShot } from './lib/templates';
+import { TECHNIQUE_MAP } from './lib/techniques';
 import { bakeKeys, evalShot, mergeShots, shotAt, shotStart, sortKeys, splitShot, totalDuration } from './lib/shots';
 
 export type TransformMode = 'translate' | 'rotate' | 'scale';
@@ -103,6 +105,10 @@ export interface Store {
   rotateSelected: (deltaRad: number) => void;
 
   addShot: (cameraId?: string) => void;
+  /** New keyframed shot on a camera performing a library technique (camera entity is not moved). */
+  applyTechnique: (techniqueId: string, cameraId?: string) => void;
+  /** New camera + shot sequence in a room from a UGC template. */
+  applyTemplate: (templateId: string, roomId?: string) => void;
   removeShot: (id: string) => void;
   moveShot: (id: string, dir: -1 | 1) => void;
 
@@ -454,6 +460,48 @@ export const useStore = create<Store>((set, get) => {
       };
       mutate((d) => ({ ...d, shots: [...d.shots, shot] }));
       set({ activeShotId: shot.id });
+    },
+    applyTechnique: (techniqueId, cameraId) => {
+      const { scene, selectedId, activeShotId } = get();
+      const tech = TECHNIQUE_MAP[techniqueId];
+      if (!tech?.recipe) {
+        get().notify('Bu teknik bir referans kartı; otomatik shot üretmez.');
+        return;
+      }
+      const activeCam = scene.shots.find((x) => x.id === activeShotId)?.cameraId;
+      const cam =
+        scene.cameras.find((c) => c.id === cameraId) ??
+        scene.cameras.find((c) => c.id === selectedId) ??
+        scene.cameras.find((c) => c.id === activeCam);
+      if (!cam) {
+        get().notify('Önce bir kamera seç (planda ya da Katmanlar’da).');
+        return;
+      }
+      const shot = techniqueShot(tech, cam, scene);
+      if (!shot) return;
+      mutate((d) => ({ ...d, shots: [...d.shots, shot] }));
+      set({ activeShotId: shot.id, playhead: totalDuration(get().scene.shots) - shot.duration });
+      get().notify(`${tech.name} → ${cam.name} (${shot.duration} sn)`);
+    },
+    applyTemplate: (templateId, roomId) => {
+      const { scene, selectedRoomId, selectedId } = get();
+      const template = TEMPLATE_MAP[templateId];
+      if (!template) return;
+      const selected = findEntity(scene, selectedId);
+      const room =
+        scene.rooms.find((r) => r.id === (roomId ?? selectedRoomId)) ??
+        (selected ? roomAt(scene, selected.position) : undefined) ??
+        scene.rooms.find((r) => r.isSet && scene.props.some((p) => p.hero && roomAt(scene, p.position)?.id === r.id));
+      if (!room) {
+        get().notify('Önce bir oda seç.');
+        return;
+      }
+      const { camera, shots } = buildTemplate(scene, template, room);
+      if (!shots.length) return;
+      const start = totalDuration(scene.shots);
+      mutate((d) => ({ ...d, cameras: [...d.cameras, camera], shots: [...d.shots, ...shots] }));
+      set({ activeShotId: shots[0].id, selectedId: camera.id, playhead: start });
+      get().notify(`${template.name}: ${shots.length} shot · ${room.name}`);
     },
     removeShot: (id) => {
       mutate((d) => ({ ...d, shots: d.shots.filter((s) => s.id !== id) }));

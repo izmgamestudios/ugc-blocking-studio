@@ -35,7 +35,7 @@ export function ShortcutSheet() {
         </div>
         <div className="modal-body sheet-grid">
           {MENUS.map((m) => {
-            const rows = COMMANDS.filter((c) => c.menu === m.id && c.keys?.length);
+            const rows = COMMANDS.filter((c) => c.menu === m.id && !c.hidden && c.keys?.length);
             if (!rows.length) return null;
             return (
               <section key={m.id} className="sheet-col">

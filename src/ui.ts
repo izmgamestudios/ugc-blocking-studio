@@ -4,6 +4,7 @@
 import { create } from 'zustand';
 
 export type Workspace = 'layout' | 'plan' | '3d';
+export type LibraryTab = 'techniques' | 'templates' | 'sources';
 export type PaneId = 'plan' | '3d';
 
 export const WORKSPACES: { id: Workspace; label: string }[] = [
@@ -23,6 +24,10 @@ interface UiState {
   searchOpen: boolean;
   helpOpen: boolean;
   addMenuAt: { x: number; y: number } | null;
+  /** Technique library drawer (null = closed). */
+  libraryTab: LibraryTab | null;
+  /** Tutorial step index (null = closed). */
+  tutorialStep: number | null;
   /** Server API reachable (null = not checked yet). */
   online: boolean | null;
   /** Increment-only signals for actions owned by a component (plan fit, PNG capture). */
@@ -39,11 +44,23 @@ interface UiState {
   openAddMenu: (at?: { x: number; y: number }) => void;
   closeAddMenu: () => void;
   setOnline: (v: boolean) => void;
+  openLibrary: (tab?: LibraryTab | null) => void;
+  setTutorialStep: (step: number | null) => void;
   fitPlan: () => void;
   capturePng: () => void;
 }
 
 const PANELS_KEY = 'ugc-blocking-studio:panels';
+export const TUTORIAL_KEY = 'ugc-blocking-studio:tutorial';
+
+/** True on a browser that has never finished or skipped the tutorial. */
+export function tutorialPending(): boolean {
+  try {
+    return localStorage.getItem(TUTORIAL_KEY) !== 'done';
+  } catch {
+    return false;
+  }
+}
 
 function loadPanels(): Pick<UiState, 'toolShelf' | 'sidebar' | 'library'> {
   const fallback = { toolShelf: true, sidebar: true, library: true };
@@ -77,6 +94,8 @@ export const useUi = create<UiState>((set, get) => ({
   searchOpen: false,
   helpOpen: false,
   addMenuAt: null,
+  libraryTab: null,
+  tutorialStep: null,
   online: null,
   fitPlanSignal: 0,
   pngSignal: 0,
@@ -98,6 +117,17 @@ export const useUi = create<UiState>((set, get) => ({
   openAddMenu: (at) => set({ addMenuAt: at ?? get().pointer, searchOpen: false, helpOpen: false }),
   closeAddMenu: () => set({ addMenuAt: null }),
   setOnline: (online) => set({ online }),
+  openLibrary: (tab = 'techniques') => set({ libraryTab: tab, searchOpen: false, helpOpen: false, addMenuAt: null }),
+  setTutorialStep: (tutorialStep) => {
+    set({ tutorialStep });
+    if (tutorialStep === null) {
+      try {
+        localStorage.setItem(TUTORIAL_KEY, 'done');
+      } catch {
+        /* storage unavailable: tutorial may show again next visit */
+      }
+    }
+  },
   fitPlan: () => set({ fitPlanSignal: get().fitPlanSignal + 1 }),
   capturePng: () => set({ pngSignal: get().pngSignal + 1 }),
 }));
