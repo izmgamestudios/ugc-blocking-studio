@@ -157,5 +157,5 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 # ugc-blocking-studio
-data/
+data/scenes/
 .vite/
