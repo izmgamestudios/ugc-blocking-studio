@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera } from '@react-three/drei';
 import { useStore } from '../store';
+import { useUi } from '../ui';
 import { SceneContent } from './SceneContent';
 import { aspectCss, aspectRatio, vFovDeg } from '../lib/lens';
 import { captureApi, captureFrame } from '../lib/capture';
@@ -59,12 +60,21 @@ export function CameraView() {
   const playing = useStore((s) => s.playing);
   const [guides, setGuides] = useState(true);
   const st = useStore.getState();
+  // F12 (Render → Kare) asks for a PNG through the UI store; the latest exporter is kept in a ref.
+  const pngRef = useRef<(() => void) | null>(null);
+  const pngSignal = useUi((s) => s.pngSignal);
+  useEffect(() => {
+    if (!pngSignal) return;
+    if (pngRef.current) pngRef.current();
+    else useStore.getState().notify('PNG için önce bir kamera ekle.');
+  }, [pngSignal]);
 
   const v = currentView(scene, activeShotId, selectedId, playhead, follow);
+  pngRef.current = null;
   if (!v) {
     return (
       <div className="camview">
-        <div className="empty">Kamera yok — araç çubuğundan “+ Kamera” ya da bir oda seçip “Oto A/B/C”.</div>
+        <div className="empty">Kamera yok — <kbd>⇧A</kbd> → Kamera ya da bir oda seçip Nesne → Oto A/B/C.</div>
       </div>
     );
   }
@@ -82,6 +92,7 @@ export function CameraView() {
     canvas.toBlob((b) => b && downloadBlob(b, name), 'image/png');
   };
 
+  pngRef.current = exportPng;
   return (
     <div className="camview">
       <div className="camview-head">

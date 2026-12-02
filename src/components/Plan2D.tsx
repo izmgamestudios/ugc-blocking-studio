@@ -1,6 +1,7 @@
 // src/components/Plan2D.tsx
 // Top-down 2D editor (x → right, z → down). Drag props / cameras / lights / aim targets; wheel zoom, drag to pan.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useUi } from '../ui';
 import { useStore } from '../store';
 import type { CameraEntity, LightEntity, PropEntity, Vec3 } from '../types';
 import { roundTo, toDeg } from '../lib/math';
@@ -43,6 +44,11 @@ export function Plan2D() {
     return [x - 0.8, z - 0.8, w + 1.6, d + 1.6];
   };
   const [vb, setVb] = useState<VB>(fit);
+  const fitSignal = useUi((s) => s.fitPlanSignal);
+  useEffect(() => {
+    if (fitSignal) setVb(fit());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fit reads the latest scene on each signal
+  }, [fitSignal]);
 
   // Wheel zoom around cursor (native listener: React's onWheel is passive).
   useEffect(() => {
@@ -411,7 +417,7 @@ export function Plan2D() {
         )}
       </svg>
       <div className="plan-hud">
-        <button type="button" onClick={() => setVb(fit())}>Sığdır</button>
+        <button type="button" onClick={() => setVb(fit())} title="Home">Sığdır</button>
         <button type="button" className={tool === 'room' ? 'on' : ''} onClick={() => useStore.getState().setTool(tool === 'room' ? 'select' : 'room')}>
           {tool === 'room' ? 'Oda çiziliyor… (iptal)' : '▭ Oda çiz'}
         </button>
