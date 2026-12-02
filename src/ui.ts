@@ -5,6 +5,10 @@ import { create } from 'zustand';
 
 export type Workspace = 'layout' | 'plan' | '3d';
 export type LibraryTab = 'techniques' | 'templates' | 'sources';
+export type MobilePane = 'plan' | '3d' | 'camera' | 'timeline' | 'library';
+
+/** Phone layout breakpoint (matches styles.css). */
+export const MOBILE_QUERY = '(max-width: 760px)';
 export type PaneId = 'plan' | '3d';
 
 export const WORKSPACES: { id: Workspace; label: string }[] = [
@@ -32,6 +36,9 @@ interface UiState {
   phoneOpen: boolean;
   /** Sidebar lower half: object properties or media layers. */
   sideTab: 'props' | 'media';
+  /** Phone layout: the one pane on screen, and the ☰ menu sheet. */
+  mobilePane: MobilePane;
+  menuSheet: boolean;
   /** Server API reachable (null = not checked yet). */
   online: boolean | null;
   /** Increment-only signals for actions owned by a component (plan fit, PNG capture). */
@@ -52,9 +59,13 @@ interface UiState {
   setTutorialStep: (step: number | null) => void;
   setPhoneOpen: (v: boolean) => void;
   setSideTab: (t: 'props' | 'media') => void;
+  setMobilePane: (p: MobilePane) => void;
+  setMenuSheet: (v: boolean) => void;
   fitPlan: () => void;
   capturePng: () => void;
 }
+
+export const isMobile = (): boolean => typeof window !== 'undefined' && !!window.matchMedia?.(MOBILE_QUERY).matches;
 
 const PANELS_KEY = 'ugc-blocking-studio:panels';
 export const TUTORIAL_KEY = 'ugc-blocking-studio:tutorial';
@@ -104,6 +115,8 @@ export const useUi = create<UiState>((set, get) => ({
   tutorialStep: null,
   phoneOpen: false,
   sideTab: 'props',
+  mobilePane: 'plan',
+  menuSheet: false,
   online: null,
   fitPlanSignal: 0,
   pngSignal: 0,
@@ -136,8 +149,12 @@ export const useUi = create<UiState>((set, get) => ({
       }
     }
   },
-  setPhoneOpen: (phoneOpen) => set({ phoneOpen, sideTab: phoneOpen ? 'media' : get().sideTab, sidebar: phoneOpen ? true : get().sidebar }),
-  setSideTab: (sideTab) => set({ sideTab, sidebar: true }),
+  setPhoneOpen: (phoneOpen) =>
+    set({ phoneOpen, menuSheet: false, sideTab: phoneOpen ? 'media' : get().sideTab, sidebar: phoneOpen ? true : get().sidebar, ...(phoneOpen && isMobile() ? { mobilePane: 'camera' as const } : {}) }),
+  // On phones the side panel is the Kamera pane, so switching tabs also brings that pane up.
+  setSideTab: (sideTab) => set({ sideTab, sidebar: true, ...(isMobile() ? { mobilePane: 'camera' as const } : {}) }),
+  setMobilePane: (mobilePane) => set({ mobilePane, menuSheet: false }),
+  setMenuSheet: (menuSheet) => set({ menuSheet }),
   fitPlan: () => set({ fitPlanSignal: get().fitPlanSignal + 1 }),
   capturePng: () => set({ pngSignal: get().pngSignal + 1 }),
 }));

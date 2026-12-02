@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DataConnection, MediaConnection, Peer as PeerType } from 'peerjs';
 import { peerOptions, type PhoneMsg } from './phone';
+import { Brand } from '../components/Brand';
 import { quatFromDeviceOrientation, type PoseSource, type Quat } from '../motion/orientation';
 
 type Facing = 'environment' | 'user';
@@ -217,6 +218,7 @@ export function PhoneCam({ hostId }: { hostId: string }) {
   return (
     <div className="phone" ref={root}>
       <header className="phone-head">
+        <Brand compact />
         <strong>UGC Blocking Studio · Telefon kamera</strong>
         <span className="muted small" role="status">{status}</span>
       </header>

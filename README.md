@@ -1,5 +1,7 @@
 # UGC Blocking Studio
 
+**v1.0 Beta · Erken erişim** — by Teknodoz. See [`CHANGELOG.md`](CHANGELOG.md).
+
 Low-poly **greybox previz** for UGC / short-form shoots. Place props, cameras and lights the way you would with grey boxes in Blender — without textures — then plan cinematic shots and export a **sketch storyboard**.
 
 > Prototype (MVP). Ships with the **UGC House** preset: 9 sets (Salon, Mutfak, Yemek, Balkon, Giriş, Flex Studio, Çalışma, Yatak, Vanity), each with its A/B/C camera system.
@@ -37,6 +39,7 @@ Low-poly **greybox previz** for UGC / short-form shoots. Place props, cameras an
 | **Phone camera (QR)** | Ekle → Telefon kamerası: scan the QR, pick front/back and the scene camera (e.g. `MT-B`) on the phone, press Yayınla; the phone's ● records into the studio timeline. |
 | **Phone motion → scene camera** | On the phone page pick the scene camera and press **Jiroskop** (rotation, every phone) or **AR 6DoF** (position + rotation, Android ARCore via WebXR): the bound camera pans / tilts / rolls (and moves, in AR) with the phone in 2D, 3D and the camera view. ⟲ Sıfırla recalibrates; ● Kaydet records a **motion log** into the scene; Medya → Hareket logları turns a log into a keyframed shot. |
 | **`.cmrtdz`** | Dosya → Dışa aktar / İçe aktar (`Ctrl+Shift+E` / `Ctrl+Shift+O`): gzip JSON package with the scene and its motion logs. Spec: [`docs/CMRTDZ.md`](docs/CMRTDZ.md). |
+| **Mobile** | Under 760 px: compact header (logo, beta badge, undo, search, ☰ menu sheet with every desktop menu), one pane at a time with a bottom navigation (Plan · 3D · Kamera · Timeline · Kütüphane), a + button for the Ekle sheet, 44 px touch targets, safe-area aware. |
 | **Tutorial** | 11-step guided tour, opens on first visit; Yardım → Adım adım eğitim. |
 
 Key shortcuts: `G`/`R`/`S` move/rotate/scale · `X` delete · `Shift+D` duplicate · `Alt+A` deselect · `O` draw room · `Q`/`E` ±15° · `Space` play · `←`/`→` frame · `↑`/`↓` shot · `B` split · `K`/`I` keyframe · `Ctrl+J` merge · `Numpad7`/`Numpad3` plan/3D · `Home` fit · `Alt+Z` cutaway · `F12` PNG · `Ctrl+F12` MP4 · `Shift+F12` storyboard · `Ctrl+Z` / `Ctrl+Shift+Z`. Full list: `F1` (generated from `src/lib/commands.ts`).

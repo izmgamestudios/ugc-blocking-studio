@@ -30,7 +30,12 @@ function mediapipeWasm(): Plugin {
 
 const API_PORT = Number(process.env.API_PORT ?? 8787);
 
+const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as { version: string };
+
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
   // Relative asset paths: the same build works on GitHub Pages (/<repo>/), a sub-folder, or the Node server root.
   base: './',
   plugins: [react(), mediapipeWasm()],

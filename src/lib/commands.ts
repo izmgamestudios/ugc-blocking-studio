@@ -10,6 +10,7 @@ import { exportCmrtdz, exportJson, loadPreset, loadPresetAll, newScene, pickCmrt
 import { cite, TECHNIQUES } from './techniques';
 import { TEMPLATES } from './templates';
 import { addWebcam } from '../media/store';
+import { APP_VERSION, EARLY_ACCESS } from '../version';
 
 export type MenuId = 'file' | 'edit' | 'add' | 'object' | 'view' | 'playback' | 'shoot' | 'render' | 'help';
 
@@ -250,6 +251,13 @@ export const COMMANDS: Command[] = [
 
   // Yardım
   { id: 'help.shortcuts', label: 'Klavye kısayolları', menu: 'help', keys: ['F1', 'Shift+?'], global: true, run: () => ui().setHelpOpen(true) },
+  {
+    id: 'help.about',
+    label: 'Hakkında (sürüm)',
+    menu: 'help',
+    hint: 'version beta teknodoz',
+    run: () => st().notify(`UGC Blocking Studio ${APP_VERSION} · Teknodoz · Beta (${EARLY_ACCESS})`),
+  },
   { id: 'help.tutorial', label: 'Adım adım eğitim', menu: 'help', hint: 'tutorial başlangıç rehber', run: () => ui().setTutorialStep(0) },
 ];
 

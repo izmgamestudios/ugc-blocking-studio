@@ -7,6 +7,7 @@ import { apiAvailable, type SceneMeta } from '../lib/api';
 import { COMMANDS, isEnabled, MENUS, type Command, type MenuId } from '../lib/commands';
 import { importCmrtdz, importFile, openRemote, remoteScenes } from '../lib/fileActions';
 import { formatShortcut } from '../lib/shortcuts';
+import { Brand } from './Brand';
 
 export function MenuBar() {
   const name = useStore((s) => s.scene.name);
@@ -67,10 +68,7 @@ export function MenuBar() {
 
   return (
     <header className="menubar" onKeyDown={onBarKey}>
-      <div className="brand">
-        <span className="logo" aria-hidden="true">▣</span>
-        <span className="brand-name">UGC Blocking Studio</span>
-      </div>
+      <Brand />
       <nav className="menus" role="menubar" aria-label="Ana menü" ref={barRef}>
         {MENUS.map((m) => (
           <div key={m.id} className="menu">
