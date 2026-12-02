@@ -57,6 +57,13 @@ export const TUTORIAL_STEPS: Step[] = [
     action: { label: 'Şablonları aç', command: 'shoot.templates' },
   },
   {
+    title: 'Medya katmanları',
+    body: 'M ile sağ panelde Medya’ya geç: video ekle, webcam aç ya da telefonu QR ile kamera yap. Katmanları üst üste koy, maskele, green screen ya da AI ile arka planı sil. Kompozit kayıt 3D sahne + katmanları WebM olarak indirir.',
+    keys: ['M'],
+    action: { label: 'Medya panelini aç', command: 'view.media' },
+    spot: '.side',
+  },
+  {
     title: 'Timeline',
     body: 'Space oynatır. ←/→ bir kare, ↑/↓ bir shot atlar. B playhead’de böler, K (ya da I) kameranın o anki konumunu keyframe yazar, Ctrl+J sağdaki klible birleştirir. Klip kenarlarını sürükleyerek kırp.',
     keys: ['Space', 'B', 'K', 'Ctrl+J'],

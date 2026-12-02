@@ -6,7 +6,7 @@ import { useUi } from '../ui';
 import { toRad } from './math';
 import { findEntity } from './scene';
 import { shotAt, shotStart, totalDuration } from './shots';
-import { exportJson, loadPreset, newScene, pickImportFile, save } from './fileActions';
+import { exportJson, loadPreset, loadPresetAll, newScene, pickImportFile, save } from './fileActions';
 import { cite, TECHNIQUES } from './techniques';
 import { TEMPLATES } from './templates';
 import { addWebcam } from '../media/store';
@@ -80,7 +80,8 @@ function jumpShot(dir: 1 | -1) {
 export const COMMANDS: Command[] = [
   // Dosya
   { id: 'file.new', label: 'Yeni sahne', menu: 'file', keys: ['Alt+N'], run: newScene },
-  { id: 'file.preset', label: 'UGC House preset', menu: 'file', hint: 'set bible şablon', run: loadPreset },
+  { id: 'file.preset', label: 'UGC House preset (S1 · 3 set)', menu: 'file', hint: 'set bible şablon', run: loadPreset },
+  { id: 'file.presetAll', label: 'UGC House — tüm setler (9 set · 27 kamera)', menu: 'file', hint: 'set bible s2 s3 balkon vanity yatak', run: loadPresetAll },
   { id: 'file.save', label: 'Kaydet', menu: 'file', group: 'io', keys: ['Ctrl+S'], global: true, run: () => void save() },
   { id: 'file.import', label: 'İçe aktar (JSON)…', menu: 'file', group: 'io', keys: ['Ctrl+O'], global: true, run: pickImportFile },
   { id: 'file.export', label: 'JSON indir', menu: 'file', group: 'io', keys: ['Ctrl+Shift+S'], global: true, run: exportJson },
