@@ -34,6 +34,8 @@ interface UiState {
   tutorialStep: number | null;
   /** Phone camera QR dialog. */
   phoneOpen: boolean;
+  /** Device test dialog (beta QA). */
+  devTestOpen: boolean;
   /** Sidebar lower half: object properties or media layers. */
   sideTab: 'props' | 'media';
   /** Phone layout: the one pane on screen, and the ☰ menu sheet. */
@@ -58,6 +60,7 @@ interface UiState {
   openLibrary: (tab?: LibraryTab | null) => void;
   setTutorialStep: (step: number | null) => void;
   setPhoneOpen: (v: boolean) => void;
+  setDevTestOpen: (v: boolean) => void;
   setSideTab: (t: 'props' | 'media') => void;
   setMobilePane: (p: MobilePane) => void;
   setMenuSheet: (v: boolean) => void;
@@ -114,6 +117,7 @@ export const useUi = create<UiState>((set, get) => ({
   libraryTab: null,
   tutorialStep: null,
   phoneOpen: false,
+  devTestOpen: false,
   sideTab: 'props',
   mobilePane: 'plan',
   menuSheet: false,
@@ -152,6 +156,7 @@ export const useUi = create<UiState>((set, get) => ({
   setPhoneOpen: (phoneOpen) =>
     set({ phoneOpen, menuSheet: false, sideTab: phoneOpen ? 'media' : get().sideTab, sidebar: phoneOpen ? true : get().sidebar, ...(phoneOpen && isMobile() ? { mobilePane: 'camera' as const } : {}) }),
   // On phones the side panel is the Kamera pane, so switching tabs also brings that pane up.
+  setDevTestOpen: (devTestOpen) => set({ devTestOpen, menuSheet: false }),
   setSideTab: (sideTab) => set({ sideTab, sidebar: true, ...(isMobile() ? { mobilePane: 'camera' as const } : {}) }),
   setMobilePane: (mobilePane) => set({ mobilePane, menuSheet: false }),
   setMenuSheet: (menuSheet) => set({ menuSheet }),

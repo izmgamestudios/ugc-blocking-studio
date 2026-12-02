@@ -8,6 +8,14 @@ import { Brand } from '../components/Brand';
 import { quatFromDeviceOrientation, type PoseSource, type Quat } from '../motion/orientation';
 
 type Facing = 'environment' | 'user';
+
+/** Screen rotation in degrees. iOS before 16.4 has no screen.orientation, only window.orientation. */
+export function screenAngle(): number {
+  const so = typeof screen !== 'undefined' ? screen.orientation?.angle : undefined;
+  if (typeof so === 'number') return so;
+  const legacy = (window as unknown as { orientation?: number }).orientation;
+  return typeof legacy === 'number' ? (legacy + 360) % 360 : 0;
+}
 /** Pose messages per second sent to the studio. */
 const POSE_HZ = 30;
 
@@ -144,7 +152,7 @@ export function PhoneCam({ hostId }: { hostId: string }) {
       const now = performance.now();
       if (now - last < 1000 / POSE_HZ) return;
       last = now;
-      const angle = screen.orientation?.angle ?? 0;
+      const angle = screenAngle();
       const q = quatFromDeviceOrientation(e.alpha, e.beta, e.gamma, angle);
       send({ type: 'pose', t: now / 1000, q, src: 'earth' });
       setSent((n) => n + 1);
@@ -258,6 +266,7 @@ export function PhoneCam({ hostId }: { hostId: string }) {
         {tracking && <p className="muted small">{tracking === 'xr' ? 'AR 6DoF' : 'Jiroskop'} · {sent} poz gönderildi. “Sıfırla”: telefonun şu anki duruşu, kameranın şu anki açısı olur.</p>}
         {!arSupported && !tracking && <p className="muted small">AR 6DoF (konumla birlikte) bu cihazda yok; ARCore destekli Android + Chrome gerekir. Jiroskop her telefonda çalışır.</p>}
 
+        <a className="phone-link small" href="#test">Bu telefon uyumlu mu? Cihaz testi →</a>
         {(live || tracking) && (
           <button type="button" className={recording ? 'danger wide' : 'primary wide'} onClick={toggleRecord}>
             {recording ? '■ Kaydı bitir' : `● Kaydet (${[live && 'video', tracking && 'hareket logu'].filter(Boolean).join(' + ')})`}
