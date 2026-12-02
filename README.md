@@ -1,5 +1,7 @@
 # UGC Blocking Studio
 
+**Demo:** https://izmgamestudios.github.io/ugc-blocking-studio/
+
 Previz tool for **UGC House**: low-poly 2D/3D scenes, camera and light placement, automatic A/B/C angles, shot lists and sketch storyboards. The goal is that a creator knows the framing before arriving on set.
 
 The data source is the **UGC House — Set Bible** design canvas: https://claude.ai/artifact/SJFqvRJnHog5eztcgWZ4Xx
@@ -17,6 +19,12 @@ npm run dev
 ```bash
 npm test
 ```
+
+## Demo deploy
+
+`.github/workflows/pages.yml` runs tests + build on every PR and deploys `main` to GitHub Pages.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions.**
 
 ## Current scope (Sprint 1)
 
